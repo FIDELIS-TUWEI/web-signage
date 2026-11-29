@@ -71,3 +71,13 @@
     -webkit-font-smoothing: antialiased;
   }
 }
+
+/* Live preview slide transition */
+@keyframes pulse-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

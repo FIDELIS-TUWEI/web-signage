@@ -1,0 +1,34 @@
+{
+  "name": "@pulse/player-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Slide templates rendered by the Android player (React Native) and the CMS live preview (react-native-web).",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pulse/shared": "workspace:*",
+    "@pulse/ui-tokens": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "19.3.0",
+    "react-native": "*"
+  },
+  "devDependencies": {
+    "@pulse/eslint-config": "workspace:*",
+    "@pulse/tsconfig": "workspace:*",
+    "@types/react": "^19.3.3",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

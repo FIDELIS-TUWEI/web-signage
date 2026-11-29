@@ -11,7 +11,8 @@
     "./constants": "./src/constants.ts",
     "./schemas": "./src/schemas/index.ts",
     "./api-client": "./src/api-client.ts",
-    "./schedule": "./src/schedule.ts"
+    "./schedule": "./src/schedule.ts",
+    "./manifest": "./src/manifest.ts"
   },
   "scripts": {
     "lint": "eslint .",

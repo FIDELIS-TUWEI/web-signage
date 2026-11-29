@@ -15,6 +15,8 @@ export const RATE_LIMITS = {
   totpByUser: { name: "totp:user", limit: 10, windowSec: 15 * 60 },
   accountByUser: { name: "account:user", limit: 10, windowSec: 15 * 60 },
   pairingByIp: { name: "pair:ip", limit: 30, windowSec: 15 * 60 },
+  /** Screens poll every few seconds while showing their code; several may share one IP (NAT). */
+  pairingPollByIp: { name: "pairpoll:ip", limit: 3000, windowSec: 15 * 60 },
 } satisfies Record<string, RateLimitRule>;
 
 /**

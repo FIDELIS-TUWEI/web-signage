@@ -11,10 +11,11 @@ Cloud digital signage for hotels: an admin CMS + API (Next.js), the **Pulse Sign
 ```
 apps/
   admin/        Next.js App Router — CMS pages + all /api routes (Vercel or AWS Lightsail)
-  player/       Expo + react-native-tvos Android player            (Phase 3)
+  player/       Expo + react-native-tvos Android player (see apps/player/README.md)
 packages/
   shared/       Zod schemas, types, RBAC permission map, realtime channel names, API client
   ui-tokens/    Per-property brand themes (placeholders until brand assets arrive)
+  player-ui/    Slide templates + rotation engine, rendered by the player (native) and the CMS preview (react-native-web)
 tooling/        Shared tsconfig and ESLint config
 legacy/         Old Express backend (read-only reference)
 ```
@@ -77,6 +78,23 @@ and "Discard" reverts unpublished edits. Concurrent publishes are rejected rathe
 are evaluated in the property timezone by `@pulse/shared/schedule`, which is shared with the player.
 
 Set `CLOUDINARY_*` in `.env.local` to enable uploads. Until then the media endpoints return 503 with a clear message.
+
+## Screens & player (Phase 3)
+
+- **Pairing:** a new screen shows a 6-digit code and QR. **Screens → Pair screen** (or scanning the QR) assigns it a
+  name, zone and orientation. The screen receives a revocable device token once; only its hash is stored. **Unpair**
+  revokes it immediately.
+- **Manifest:** `GET /api/player/manifest` returns everything a screen needs (playlists with their windows, events,
+  promotions, forex, media renditions). It is cached per screen by property `contentVersion`, the screen's record and the
+  day, and served with an ETag (304 when unchanged).
+- **On-device scheduling:** `@pulse/shared/manifest` picks the active playlist (priority, then screen > zone >
+  property) and the playable slides in the property timezone. The same code powers the CMS **Live preview**, which
+  renders the player's own templates through react-native-web, from drafts or from live content, with a "simulate
+  time" control.
+- **Templates:** welcome, events board, promotion, forex board, image/video and clock. They are laid out on a
+  1920×1080 or 1080×1920 canvas and scaled for 1080p and 4K panels.
+
+> Keep the repo **outside OneDrive** for native builds. See `apps/player/README.md`.
 
 ## Roles
 

@@ -50,11 +50,16 @@ const screenSchema = new Schema(
       kioskEnabled: { type: Boolean, default: false },
     },
     pairedBy: { type: ObjectId, ref: "User", default: null },
+    pairedAt: { type: Date, default: null },
   },
   baseOptions,
 );
 screenSchema.index({ propertyId: 1, zoneId: 1 });
-screenSchema.index({ deviceTokenHash: 1 }, { unique: true, sparse: true });
+// Partial (not sparse): sparse still indexes explicit nulls, which would clash across unpaired screens.
+screenSchema.index(
+  { deviceTokenHash: 1 },
+  { unique: true, partialFilterExpression: { deviceTokenHash: { $type: "string" } } },
+);
 screenSchema.index({ propertyId: 1, lastSeenAt: -1 });
 export type ScreenDoc = InferSchemaType<typeof screenSchema> & { _id: Types.ObjectId };
 export const Screen = defineModel("Screen", screenSchema);
@@ -65,6 +70,8 @@ const screenManifestSchema = new Schema(
     screenId: { type: ObjectId, ref: "Screen", required: true, unique: true },
     propertyId: { type: ObjectId, ref: "Property", required: true },
     version: { type: Number, required: true },
+    /** contentVersion + screen revision + day; a different key means rebuild. */
+    cacheKey: { type: String, required: true },
     etag: { type: String, required: true },
     manifest: { type: Schema.Types.Mixed, required: true },
     builtAt: { type: Date, required: true },

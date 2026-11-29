@@ -4,3 +4,4 @@ export * from "./user";
 export * from "./property";
 export * from "./audit";
 export * from "./content";
+export * from "./device";

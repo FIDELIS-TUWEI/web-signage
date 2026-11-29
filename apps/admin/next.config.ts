@@ -35,7 +35,22 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ["@pulse/shared", "@pulse/ui-tokens"],
+  transpilePackages: ["@pulse/shared", "@pulse/ui-tokens", "@pulse/player-ui", "react-native-web"],
+  // The CMS live preview renders the player's own React Native templates via react-native-web.
+  turbopack: {
+    resolveAlias: { "react-native": "react-native-web" },
+    resolveExtensions: [
+      ".web.tsx",
+      ".web.ts",
+      ".web.js",
+      ".tsx",
+      ".ts",
+      ".jsx",
+      ".js",
+      ".mjs",
+      ".json",
+    ],
+  },
   serverExternalPackages: ["mongoose", "bcryptjs"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

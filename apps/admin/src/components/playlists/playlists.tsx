@@ -22,6 +22,7 @@ import {
   playlistDraftSchema,
   type PlaylistDraftInput,
   type PromotionDraft,
+  type ScreenDTO,
   type SlideInput,
   type SlideTemplate,
   type VenueDTO,
@@ -118,6 +119,17 @@ function useZones() {
     queryKey: ["zones", property?.id],
     queryFn: () =>
       api.get<{ items: ZoneDTO[] }>(`/api/properties/${property!.id}/zones`).then((r) => r.items),
+    enabled: Boolean(property),
+  });
+}
+function useScreens() {
+  const { property } = useSession();
+  return useQuery({
+    queryKey: ["screens", property?.id],
+    queryFn: () =>
+      api
+        .get<{ items: ScreenDTO[] }>(`/api/properties/${property!.id}/screens`)
+        .then((r) => r.items),
     enabled: Boolean(property),
   });
 }
@@ -521,6 +533,7 @@ function SlideCard({
 function Assignments({ form }: { form: PForm }) {
   const { property } = useSession();
   const zones = useZones();
+  const screens = useScreens();
   const { fields, append, remove } = useFieldArray({ control: form.control, name: "assignments" });
   const disabled = form.formState.disabled;
   const assignments = form.watch("assignments") ?? [];
@@ -531,7 +544,7 @@ function Assignments({ form }: { form: PForm }) {
       ? `Every screen at ${property?.name}`
       : type === "zone"
         ? `Zone: ${zones.data?.find((z) => z.id === id)?.name ?? "…"}`
-        : "Screen";
+        : `Screen: ${screens.data?.find((x) => x.id === id)?.name ?? "…"}`;
 
   return (
     <EditorSection title="Where it plays">
@@ -611,6 +624,17 @@ function Assignments({ form }: { form: PForm }) {
                 }
               >
                 Zone: {z.name}
+              </DropdownMenuItem>
+            ))}
+            {screens.data?.map((x) => (
+              <DropdownMenuItem
+                key={x.id}
+                disabled={has("screen", x.id)}
+                onSelect={() =>
+                  append({ targetType: "screen", targetId: x.id, priority: 1, window: null })
+                }
+              >
+                Screen: {x.name}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>

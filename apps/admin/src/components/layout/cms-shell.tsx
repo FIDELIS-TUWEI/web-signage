@@ -5,6 +5,7 @@ import {
   BadgePercent,
   Building2,
   CalendarDays,
+  Eye,
   Coins,
   Images,
   ListVideo,
@@ -15,6 +16,7 @@ import {
   MonitorPlay,
   Moon,
   ScrollText,
+  Tv,
   Settings,
   Sun,
   UserCircle,
@@ -52,7 +54,7 @@ interface NavItem {
   permission?: Permission;
 }
 
-/** Screens, live preview and APK releases arrive in later phases. */
+/** APK releases and remote commands arrive in later phases. */
 const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard:view" },
   { href: "/events", label: "Events", icon: CalendarDays, permission: "content:read" },
@@ -60,6 +62,8 @@ const NAV: NavItem[] = [
   { href: "/forex", label: "Forex", icon: Coins, permission: "content:read" },
   { href: "/media", label: "Media", icon: Images, permission: "media:read" },
   { href: "/playlists", label: "Playlists", icon: ListVideo, permission: "content:read" },
+  { href: "/screens", label: "Screens", icon: Tv, permission: "screen:read" },
+  { href: "/preview", label: "Live preview", icon: Eye, permission: "preview:view" },
   { href: "/users", label: "Users", icon: Users, permission: "user:read" },
   { href: "/audit", label: "Audit log", icon: ScrollText, permission: "audit:read" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "zone:manage" },
@@ -188,7 +192,7 @@ export function CmsShell({ children }: { children: React.ReactNode }) {
         {Brand}
         <NavLinks />
         <div className="mt-auto flex items-center gap-2 px-3 text-xs text-sidebar-muted">
-          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 2 · content
+          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 3 · player
         </div>
       </aside>
 
