@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { CmsShell } from "@/components/layout/cms-shell";
+import { RealtimeBridge } from "@/components/realtime-bridge";
 import { PROPERTY_COOKIE } from "@/lib/constants";
 import { SessionProvider } from "@/lib/session-context";
 import { getAuthContext } from "@/server/auth/current-user";
@@ -27,6 +28,7 @@ export default async function CmsLayout({ children }: { children: React.ReactNod
       properties={properties}
       currentPropertyId={current}
     >
+      <RealtimeBridge />
       <CmsShell>{children}</CmsShell>
     </SessionProvider>
   );

@@ -22,6 +22,11 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
   CLOUDINARY_API_KEY: z.string().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().min(1).optional(),
+  /** Ably API key ("appId.keyId:secret") with publish + subscribe capability. Optional: without it screens poll every 60s. */
+  ABLY_API_KEY: z
+    .string()
+    .regex(/^[\w-]+\.[\w-]+:[\w/+=-]+$/, "Expected an Ably key like appId.keyId:secret")
+    .optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** Number of reverse proxies in front of the app (Vercel/nginx) for client-IP extraction. */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
@@ -34,7 +39,9 @@ let cached: Env | undefined;
 /** Validated environment. Lazy so `next build` doesn't require runtime secrets. */
 export function env(): Env {
   if (cached) return cached;
-  const parsed = envSchema.safeParse(process.env);
+  // `KEY=` in a .env file means "not set", not "empty value".
+  const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== ""));
+  const parsed = envSchema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues
       .map((i) => `  - ${i.path.join(".")}: ${i.message}`)

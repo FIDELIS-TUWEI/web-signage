@@ -13,7 +13,7 @@ const csp = [
   "img-src 'self' data: blob: https://res.cloudinary.com",
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.ably.io wss://*.ably.io https://*.ably-realtime.com wss://*.ably-realtime.com https://api.cloudinary.com",
+  "connect-src 'self' https://*.ably.io wss://*.ably.io https://*.ably.net wss://*.ably.net https://*.ably-realtime.com wss://*.ably-realtime.com https://api.cloudinary.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -51,7 +51,7 @@ const nextConfig: NextConfig = {
       ".json",
     ],
   },
-  serverExternalPackages: ["mongoose", "bcryptjs"],
+  serverExternalPackages: ["mongoose", "bcryptjs", "ably"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -206,3 +206,36 @@ export function playableSlides(m: Manifest, now: Date): PlayableSlide[] {
 export function manifestMediaIds(m: Manifest): string[] {
   return Object.keys(m.media);
 }
+
+/**
+ * Everything that determines how one slide looks. If this changes between
+ * two manifests while the slide is on screen, the player swaps immediately
+ * instead of waiting for the next slide boundary.
+ */
+export function slideFingerprint(m: Manifest, slide: Slide): string {
+  const media = (id: string | null | undefined) => (id ? (m.media[id] ?? null) : null);
+  const parts: unknown[] = [slide];
+  switch (slide.template) {
+    case "media":
+      parts.push(media(slide.mediaId));
+      break;
+    case "promo": {
+      const p = m.promotions[slide.promotionId] ?? null;
+      parts.push(p, media(p?.mediaId));
+      break;
+    }
+    case "events_board":
+      parts.push(m.events, m.venues);
+      break;
+    case "forex_board":
+      parts.push(m.forex);
+      break;
+    case "welcome":
+      parts.push(media(slide.options.backgroundMediaId));
+      break;
+    default:
+      break;
+  }
+  parts.push(m.property.name, m.property.themeKey, media(m.property.logoMediaId));
+  return JSON.stringify(parts);
+}

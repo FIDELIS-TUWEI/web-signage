@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  type Manifest,
-  type ScreenDTO,
-  zonedLocalToUtc,
-  type ZoneDTO,
-} from "@pulse/shared";
+import { type Manifest, type ScreenDTO, zonedLocalToUtc, type ZoneDTO } from "@pulse/shared";
 import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";

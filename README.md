@@ -96,6 +96,38 @@ Set `CLOUDINARY_*` in `.env.local` to enable uploads. Until then the media endpo
 
 > Keep the repo **outside OneDrive** for native builds. See `apps/player/README.md`.
 
+## Realtime & offline (Phase 4)
+
+```mermaid
+sequenceDiagram
+  participant E as Editor (CMS)
+  participant API as API (Next.js)
+  participant DB as MongoDB
+  participant A as Ably
+  participant S as Screen (player)
+  E->>API: Publish
+  API->>DB: write · contentVersion++ · audit
+  API->>A: content.updated → property:{id}
+  A-->>S: event (subscribe-only token)
+  S->>API: GET /api/player/manifest (If-None-Match)
+  API-->>S: 200 new manifest (or 304)
+  S->>S: download new media → swap at slide boundary<br/>(immediately if the visible slide changed)
+```
+
+- **Publish on write:** publish, unpublish, rollback and archive bump the property `contentVersion` and push
+  `content.updated` to `property:{id}`. Screen edits and unpairing push to `screen:{id}`. CMS users receive a separate
+  `admin:property:{id}` feed, and the Screens page updates live.
+- **Scoped tokens:** `/api/realtime/token` returns a signed, subscribe-only Ably token request covering only the
+  screen's own property, zone and screen channels, valid for 1 h. Renewal goes back through the device token, so an
+  unpaired screen can't renew. The Ably secret never leaves the server.
+- **Self-healing:** screens re-sync on any realtime event, on reconnect, when the network comes back, when the app
+  returns to the foreground, and every 60 s. Every sync is a conditional GET, so a missed event delays an update by at
+  most 60 s and never loses it.
+- **Offline-first:** the last manifest is kept in MMKV and all media in the app's documents folder. Each file is
+  downloaded to a temp file and then moved into place, with LRU eviction under a 3 GB / 40 %-of-free-space budget.
+  With no internet, a screen keeps playing (and starts after a reboot) from its cache, showing a small "Offline" badge.
+- **Without Ably** (`ABLY_API_KEY` unset), everything still works: screens fall back to the 60 s sync.
+
 ## Roles
 
 | Capability                                                | Super Admin |           IT Manager            | Content Editor | Viewer |

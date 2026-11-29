@@ -268,3 +268,48 @@ describe("eventsForBoard", () => {
     ]);
   });
 });
+
+import { slideFingerprint } from "../src/manifest";
+
+describe("slideFingerprint", () => {
+  const promoSlide = {
+    key: "p1",
+    template: "promo",
+    promotionId: "x",
+    durationSec: 8,
+    transition: "fade",
+    window: null,
+    options: {},
+  } as Slide;
+  const base = () =>
+    manifest({
+      promotions: {
+        x: {
+          id: "x",
+          title: "A",
+          details: "",
+          outlet: "bar",
+          priceText: null,
+          mediaId: null,
+          validFrom: null,
+          validTo: null,
+          terms: null,
+        },
+      },
+      forex: { rates: [{ code: "USD", buy: 1, sell: 2 }], note: null, updatedAt: null },
+    });
+
+  it("changes when the slide's own data changes", () => {
+    const a = base();
+    const b = base();
+    b.promotions.x!.title = "B";
+    expect(slideFingerprint(a, promoSlide)).not.toBe(slideFingerprint(b, promoSlide));
+  });
+
+  it("ignores changes to data the slide doesn't use", () => {
+    const a = base();
+    const b = base();
+    b.forex!.rates[0]!.buy = 5;
+    expect(slideFingerprint(a, promoSlide)).toBe(slideFingerprint(b, promoSlide));
+  });
+});

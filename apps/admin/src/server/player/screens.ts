@@ -1,6 +1,7 @@
 import "server-only";
 import type { ScreenDTO, UpdateScreenInput } from "@pulse/shared";
 import { Types } from "mongoose";
+import { screenChanged } from "../content/notify";
 import { Property, Screen, type ScreenDoc, ScreenManifest, Zone } from "../db/models";
 import { ApiError } from "../http/errors";
 import type { AuthedContext } from "../http/route";
@@ -95,6 +96,7 @@ export async function updateScreen(ctx: Ctx, id: string, input: UpdateScreenInpu
   for (const [k, v] of Object.entries(input.settings ?? {})) set[`settings.${k}`] = v;
   // updatedAt is part of the manifest cache key, so the screen picks up changes on its next sync.
   await Screen.updateOne({ _id: before._id }, { $set: set });
+  await screenChanged(before, "updated");
   const after = await getScreen(ctx, id);
   await ctx.audit({
     action: "screen.update",
@@ -124,6 +126,7 @@ export async function unpairScreen(ctx: Ctx, id: string) {
     { $set: { status: "revoked", revokedAt: new Date() }, $unset: { deviceTokenHash: 1 } },
   );
   await ScreenManifest.deleteOne({ screenId: doc._id });
+  await screenChanged(doc, "revoked");
   await ctx.audit({
     action: "screen.unpair",
     entity: { type: "screen", id: doc._id, label: doc.name },

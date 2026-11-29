@@ -8,7 +8,9 @@ import { serverNow } from "@/clock";
 import { nativeMedia } from "@/media";
 import { Stage } from "@/stage";
 import { clearDevice } from "@/storage";
-import { useManifest } from "@/use-manifest";
+import { clearMediaCache } from "@/cache/media-cache";
+import { clearContentState } from "@/cache/store";
+import { useSync } from "@/use-sync";
 
 const LOCKS = {
   landscape: ScreenOrientation.OrientationLock.LANDSCAPE,
@@ -17,7 +19,8 @@ const LOCKS = {
 } as const;
 
 export default function PlayScreen() {
-  const { manifest, revoked, error } = useManifest();
+  const { manifest, revoked, status } = useSync();
+  const error = status.error;
   const { width, height } = useWindowDimensions();
   const rotation = useSlideRotation(manifest, serverNow);
   const shown = rotation.manifest ?? manifest;
@@ -25,6 +28,9 @@ export default function PlayScreen() {
   // Unpaired in the CMS → forget the token and show a new pairing code.
   useEffect(() => {
     if (!revoked) return;
+    // A revoked screen must not keep showing the property's content.
+    clearContentState();
+    clearMediaCache();
     void clearDevice().then(() => router.replace("/pair"));
   }, [revoked]);
 
@@ -75,6 +81,23 @@ export default function PlayScreen() {
           onVideoEnd={rotation.advance}
         />
       </PlayerUIProvider>
+      {!status.online && (
+        // Small, unobtrusive hint for staff: content is playing from the on-device cache.
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            right: 16,
+            bottom: 16,
+            backgroundColor: "rgba(0,0,0,0.55)",
+            borderRadius: 999,
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+          }}
+        >
+          <Text style={{ color: "#F8FAFC", fontSize: 14 }}>Offline · playing saved content</Text>
+        </View>
+      )}
     </View>
   );
 }

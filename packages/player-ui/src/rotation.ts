@@ -1,4 +1,4 @@
-import { type Manifest, type PlayableSlide, playableSlides } from "@pulse/shared";
+import { type Manifest, type PlayableSlide, playableSlides, slideFingerprint } from "@pulse/shared";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 /** Re-check schedules this often while nothing is playable. */
@@ -32,8 +32,26 @@ interface RotationState {
 }
 
 /**
- * Slide rotation with hot-swap: a new manifest is adopted only at the next
- * slide boundary, so updates never interrupt what is on screen.
+ * Whether a newly arrived manifest changes what is on screen *right now*:
+ * the current slide disappeared or its content differs. Only then do we swap
+ * immediately; everything else waits for the next slide boundary.
+ */
+export function currentSlideChanged(
+  prev: Manifest | null,
+  next: Manifest,
+  current: PlayableSlide | null,
+  now: Date,
+): boolean {
+  if (!prev || !current) return true;
+  const still = playableSlides(next, now).find((p) => p.slide.key === current.slide.key);
+  if (!still) return true;
+  return slideFingerprint(prev, current.slide) !== slideFingerprint(next, still.slide);
+}
+
+/**
+ * Slide rotation with hot-swap: a new manifest is adopted at the next slide
+ * boundary (no flicker) — unless the slide currently showing changed, in
+ * which case its new version cross-fades in immediately.
  */
 export function useSlideRotation(
   manifest: Manifest | null,
@@ -62,9 +80,24 @@ export function useSlideRotation(
     });
   }, [now]);
 
-  // Nothing on screen yet (first load / was idle): adopt a new manifest immediately.
+  /** Adopt the pending manifest now, re-showing the current slide (in its new version) if it still plays. */
+  const refreshCurrent = useCallback(() => {
+    setState((s) => {
+      const m = pending.current;
+      const list = m ? playableSlides(m, now()) : [];
+      const key = s.list[s.index]?.slide.key;
+      const same = key ? list.findIndex((p) => p.slide.key === key) : -1;
+      const index = same >= 0 ? same : s.list.length ? nextSlideIndex(s.list, s.index, list) : 0;
+      return { manifest: m, list, index, epoch: s.epoch + 1 };
+    });
+  }, [now]);
+
   useEffect(() => {
-    if (manifest && (!state.manifest || state.list.length === 0)) advance();
+    if (!manifest || manifest === state.manifest) return;
+    const current = state.list[state.index] ?? null;
+    if (state.list.length === 0 || currentSlideChanged(state.manifest, manifest, current, now()))
+      refreshCurrent();
+    // Otherwise the new manifest is picked up by the next scheduled advance().
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [manifest]);
 
