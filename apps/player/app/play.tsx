@@ -19,6 +19,7 @@ import { createSequenceDetector, createTapCounter, MAINTENANCE_SEQUENCE } from "
 import { IdentifyOverlay } from "@/device/identify-overlay";
 import { useDeviceServices } from "@/device/use-device-services";
 import { nativeMedia } from "@/media";
+import { setScreenContext } from "@/monitoring";
 import { Stage } from "@/stage";
 import { clearDevice } from "@/storage";
 import { useSync } from "@/use-sync";
@@ -51,6 +52,9 @@ export default function PlayScreen() {
     refresh,
     identify,
   });
+  useEffect(() => {
+    if (manifest) setScreenContext(manifest.screen, manifest.property.id);
+  }, [manifest]);
   // Updates restart the player, so they only ever apply between slides.
   useEffect(() => {
     if (rotation.epoch > 0) onSlideBoundary();

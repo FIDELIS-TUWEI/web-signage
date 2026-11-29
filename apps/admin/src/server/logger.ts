@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 
 type Level = "debug" | "info" | "warn" | "error";
 const ORDER: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };
@@ -14,6 +15,14 @@ function serializeError(err: unknown) {
 }
 
 function write(level: Level, msg: string, fields?: Record<string, unknown>) {
+  // Unexpected errors also go to Sentry (a no-op when no DSN is configured).
+  if (level === "error" && fields?.err !== undefined) {
+    const requestId = typeof fields.requestId === "string" ? fields.requestId : undefined;
+    Sentry.captureException(fields.err, {
+      tags: requestId ? { requestId } : undefined,
+      extra: { msg },
+    });
+  }
   if (ORDER[level] < threshold() || process.env.NODE_ENV === "test") return;
   const entry: Record<string, unknown> = { level, time: new Date().toISOString(), msg };
   if (fields) {

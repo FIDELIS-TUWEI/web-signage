@@ -55,7 +55,6 @@ interface NavItem {
   permission?: Permission;
 }
 
-/** APK releases and remote commands arrive in later phases. */
 const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard:view" },
   { href: "/events", label: "Events", icon: CalendarDays, permission: "content:read" },
@@ -194,7 +193,10 @@ export function CmsShell({ children }: { children: React.ReactNode }) {
         {Brand}
         <NavLinks />
         <div className="mt-auto flex items-center gap-2 px-3 text-xs text-sidebar-muted">
-          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 6 · updates
+          <Monitor className="h-3.5 w-3.5" aria-hidden />
+          <Link href="/privacy" className="hover:underline">
+            Privacy notice
+          </Link>
         </div>
       </aside>
 

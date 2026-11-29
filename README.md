@@ -6,6 +6,32 @@ Cloud digital signage for hotels: an admin CMS + API (Next.js), the **Pulse Sign
 
 > The previous Express backend lives in [`legacy/`](legacy/) for reference until cutover. It is not part of the build.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Hotel["Each property"]
+    S1["Screens<br/>Pulse Signage Player<br/>(Expo · Android TV / Android)"]
+  end
+  Staff["IT staff<br/>(browser / phone)"] -->|HTTPS| CMS
+  subgraph Cloud
+    CMS["CMS + API<br/>Next.js on Vercel or Lightsail"]
+    DB[(MongoDB Atlas)]
+    Ably{{Ably realtime}}
+    CDN[Cloudinary media]
+    Bucket[(APK bucket)]
+    EAS[EAS Build / Update]
+  end
+  CMS --> DB
+  CMS -->|publish events| Ably
+  Ably -->|subscribe-only tokens| S1
+  S1 -->|manifest · heartbeat · commands| CMS
+  S1 -->|images / video| CDN
+  S1 -->|APK self-update| Bucket
+  S1 -->|OTA updates| EAS
+  CMS & S1 -.->|errors| Sentry[(Sentry)]
+```
+
 ## Repository layout
 
 ```
@@ -17,6 +43,7 @@ packages/
   ui-tokens/    Per-property brand themes (placeholders until brand assets arrive)
   player-ui/    Slide templates + rotation engine, rendered by the player (native) and the CMS preview (react-native-web)
 tooling/        Shared tsconfig and ESLint config
+docs/           Deployment, screen setup, releases, Play readiness, IT staff guide, acceptance review
 legacy/         Old Express backend (read-only reference)
 ```
 
@@ -172,9 +199,56 @@ sequenceDiagram
 | APK releases                                              |     ✅      |               ✅                |       —        |   —    |
 | Audit log view/export                                     |     all     |         own properties          |       —        |   —    |
 
+## Security, monitoring & privacy (Phase 7)
+
+- **Content-Security-Policy with nonces:** [`src/proxy.ts`](apps/admin/src/proxy.ts) issues a fresh nonce per
+  request. Only Next's own nonce-tagged scripts run (`'strict-dynamic'`, no `'unsafe-inline'` for scripts), with
+  `frame-ancestors 'none'`, `object-src 'none'` and a no-render policy on `/api`. HSTS, `nosniff`, `X-Frame-Options`
+  and the Referrer and Permissions policies come from `next.config.ts`.
+- **Sentry** in the CMS (server, edge, browser) and the player (JS plus native crashes, tagged with screen and property
+  ids). It is off until a DSN is set. IPs, cookies, request bodies and email addresses are stripped before sending.
+  Logged server errors carry their `requestId`.
+- **Data retention job:** `GET /api/cron/retention` runs daily (Vercel Cron, or the `Scheduled jobs` GitHub workflow
+  on Lightsail), protected by `CRON_SECRET`. It enforces the current audit retention, erases invites never accepted
+  (30 d) and long-disabled accounts (365 d), scrubs IPs of unpaired screens, prunes old content revisions and purges
+  records of deleted media. Each run is audited (`system.retention`).
+- **Privacy notice** at `/privacy` (public; also the Play Store privacy-policy URL). Its retention table is read from
+  the running configuration.
+
+## Testing
+
+| Suite                                       | Where                                | Run                                            |
+| ------------------------------------------- | ------------------------------------ | ---------------------------------------------- |
+| Unit, API, RBAC (Vitest, in-memory MongoDB) | `apps/admin/test`, `packages/*/test` | `pnpm test`                                    |
+| Player logic (Jest + jest-expo)             | `apps/player/test`                   | `pnpm --filter @pulse/player test`             |
+| End-to-end (Playwright)                     | `apps/admin/e2e`                     | `pnpm --filter @pulse/admin build && pnpm e2e` |
+
+The E2E suite starts the production build against an in-memory database seeded with the demo data. It covers:
+
+- sign in → edit a promotion → save draft (screens unchanged) → publish → the paired screen's manifest updated → audit
+  entry;
+- Content Editor restrictions (no user management, no other property);
+- the nonce CSP (no violations while the app runs), the public privacy page and the sign-in redirect.
+
+Locally, set `PW_CHROMIUM_PATH` to an installed Chrome or Edge instead of running `playwright install`. CI runs
+lint, typecheck, unit tests and E2E on every push and pull request.
+
+## Documentation
+
+| Guide                                                | For                                                                     |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| [IT staff guide](docs/user-guide/README.md)          | Day-to-day CMS tasks, with screenshots                                  |
+| [Screen setup](docs/screen-setup.md)                 | Installing, pairing, kiosk lock, maintenance menu                       |
+| [Deployment](docs/deployment.md)                     | Vercel or AWS Lightsail (Docker), Atlas, Ably, Cloudinary, Sentry, cron |
+| [Releases & updates](docs/releases-and-updates.md)   | EAS builds, APK releases, OTA updates                                   |
+| [Play Store readiness](docs/play-store-readiness.md) | Signing, data safety, policy declarations                               |
+| [Acceptance review](docs/acceptance.md)              | Each acceptance criterion and how it is verified                        |
+
 ## Hosting
 
-The CMS runs on either platform:
+The CMS runs on either platform. See [docs/deployment.md](docs/deployment.md).
 
-- **Vercel:** default build. Commercial use requires the Pro plan.
-- **AWS Lightsail:** build with `NEXT_OUTPUT=standalone` and run behind nginx. Deployment docs arrive in Phase 7.
+- **Vercel:** root directory `apps/admin`; `apps/admin/vercel.json` schedules the retention cron. Commercial use
+  requires the Pro plan.
+- **AWS Lightsail:** `docker build -f apps/admin/Dockerfile .` produces a standalone, non-root image with a health
+  check. Run it on a container service, or on an instance behind Caddy.

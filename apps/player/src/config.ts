@@ -7,6 +7,6 @@ export const API_URL: string = (
   ""
 ).replace(/\/$/, "");
 
-/** Fallback sync interval; Phase 4 adds realtime push on top of this. */
+/** Fallback sync interval; realtime (Ably) signals trigger syncs in between. */
 export const SYNC_INTERVAL_MS = 60_000;
 export const PAIR_POLL_MS = 3_000;

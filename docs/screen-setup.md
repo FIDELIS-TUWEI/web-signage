@@ -4,8 +4,9 @@ For IT staff setting up a signage screen (Android TV, a signage box, or an Andro
 
 ## 1. Install the player
 
-1. On the screen, open **Chrome** and go to the CMS download page (**Devices → Download**, available from Phase 6).
-2. Download the latest **Pulse Signage Player** APK.
+1. In the CMS on your laptop, open **Player app** and press **QR for screen** on the latest release.
+2. On the screen, open **Chrome** and scan the QR code (or type the short link). The link works for 30 minutes and
+   doesn't need a CMS sign-in on the screen.
 3. When Android asks, allow **Chrome → Install unknown apps**, then tap **Install**.
 
 ## 2. Make it the home app

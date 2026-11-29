@@ -1,5 +1,6 @@
 import { PRODUCT } from "@pulse/shared";
 import { MonitorPlay } from "lucide-react";
+import Link from "next/link";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -10,7 +11,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           {PRODUCT.shortName}
         </div>
         <div className="rounded-xl border bg-card p-6 shadow-sm">{children}</div>
-        <p className="mt-6 text-center text-xs text-muted-foreground">{PRODUCT.name}</p>
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          {PRODUCT.name} ·{" "}
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy
+          </Link>
+        </p>
       </div>
     </main>
   );

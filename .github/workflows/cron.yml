@@ -1,0 +1,25 @@
+name: Scheduled jobs
+
+# For hosts without a built-in scheduler (AWS Lightsail). On Vercel, apps/admin/vercel.json
+# schedules the same endpoint; leave the CRON_VIA_GITHUB variable unset there.
+on:
+  schedule:
+    - cron: "30 21 * * *" # 00:30 Africa/Nairobi
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  retention:
+    if: vars.CRON_VIA_GITHUB == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run data retention
+        env:
+          CMS_URL: ${{ vars.CMS_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body -sS --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${CMS_URL%/}/api/cron/retention"

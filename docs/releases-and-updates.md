@@ -33,6 +33,16 @@ eas env:create --environment preview    --name EXPO_PUBLIC_API_URL --value https
 eas credentials -p android    # let EAS generate and store the upload keystore (never commit it)
 ```
 
+Optional crash reporting (Sentry project `pulse-player`). Set all four, or none: with `SENTRY_ORG` and
+`SENTRY_PROJECT` set, the build uploads source maps and fails without the token.
+
+```bash
+eas env:create --environment production --name EXPO_PUBLIC_SENTRY_DSN --value https://...ingest.sentry.io/... --visibility plaintext
+eas env:create --environment production --name SENTRY_ORG --value <org-slug> --visibility plaintext
+eas env:create --environment production --name SENTRY_PROJECT --value pulse-player --visibility plaintext
+eas env:create --environment production --name SENTRY_AUTH_TOKEN --value <token> --visibility secret
+```
+
 Back up the keystore from **expo.dev → Credentials** and keep it in your password manager. Every future update must be
 signed with the same key.
 
@@ -98,7 +108,7 @@ Bump `VERSION` in `apps/player/app.config.ts` for every native release.
 **Actions → Player OTA update → Run workflow**: pick `preview` (test screens) or `production`, and describe the change.
 To push it to a screen immediately, use **Screens → Check update**.
 
-## Play Store (later)
+## Play Store
 
 ```bash
 cd apps/player
@@ -107,4 +117,4 @@ eas submit -p android --profile production  # to the internal track as a draft
 ```
 
 The production build has no self-update and no install permission, and receives OTA updates on `production` like
-every other build. See the Play readiness checklist (Phase 7) for the policy items.
+every other build. See the [Play readiness checklist](play-store-readiness.md) for the policy items.

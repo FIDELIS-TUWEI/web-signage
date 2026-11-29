@@ -10,6 +10,7 @@
     ".next/types/**/*.ts",
     "test/**/*.ts",
     "scripts/**/*.ts",
+    "e2e/**/*.ts",
     "*.ts"
   ],
   "exclude": ["node_modules"]

@@ -1,7 +1,7 @@
 {
   "name": "pulse-digital-signage",
   "private": true,
-  "description": "Pulse Digital Signage Solutions — cloud digital signage platform",
+  "description": "Pulse Digital Signage Solutions \u00e2\u20ac\u201d cloud digital signage platform",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22.12.0"
@@ -14,7 +14,8 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seed": "pnpm --filter @pulse/admin seed"
+    "seed": "pnpm --filter @pulse/admin seed",
+    "e2e": "pnpm --filter @pulse/admin e2e"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

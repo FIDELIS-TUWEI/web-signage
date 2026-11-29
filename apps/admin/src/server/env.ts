@@ -40,6 +40,13 @@ const envSchema = z.object({
     .transform((v) => v === "true"),
   /** Bearer token CI uses to upload/register APK releases (>= 32 chars). */
   RELEASE_UPLOAD_TOKEN: z.string().min(32).optional(),
+  /** Shown on the public /privacy page (Play Store listing link). */
+  PRIVACY_CONTROLLER_NAME: z
+    .string()
+    .min(2)
+    .max(200)
+    .default("The organisation operating this system"),
+  PRIVACY_CONTACT_EMAIL: z.email().optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** Number of reverse proxies in front of the app (Vercel/nginx) for client-IP extraction. */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),

@@ -326,7 +326,7 @@ export function DownloadPage() {
             </li>
           </ol>
           <p className="mt-2 text-xs text-muted-foreground">
-            Kiosk lock and maintenance: see the screen setup guide (docs/screen-setup.md).
+            Kiosk lock and the hidden maintenance menu are explained in the screen setup guide.
           </p>
         </CardContent>
       </Card>

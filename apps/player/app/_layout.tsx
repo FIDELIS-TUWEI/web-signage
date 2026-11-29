@@ -5,12 +5,16 @@ import * as SystemUI from "expo-system-ui";
 import { useKeepAwake } from "expo-keep-awake";
 import { useEffect } from "react";
 import { Platform, Text, View } from "react-native";
+import { initMonitoring, reportError, Sentry } from "@/monitoring";
+
+// Before the first render, so start-up crashes are reported too.
+initMonitoring();
 
 /**
- * Full-screen, always-on shell. Kiosk lock, boot receiver and crash restart
- * are added in Phase 5 via config plugins.
+ * Full-screen, always-on shell. Kiosk lock, the boot receiver and the native
+ * crash restarter live in modules/pulse-kiosk.
  */
-export default function RootLayout() {
+function RootLayout() {
   useKeepAwake();
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync("#000000");
@@ -33,7 +37,12 @@ export default function RootLayout() {
 }
 
 /** A render error never leaves a frozen screen: retry automatically after 10s. */
+export default Sentry.wrap(RootLayout);
+
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    reportError(error, { boundary: "root" });
+  }, [error]);
   useEffect(() => {
     const id = setTimeout(() => void retry(), 10_000);
     return () => clearTimeout(id);

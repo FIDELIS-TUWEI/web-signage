@@ -48,6 +48,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
       </p>
       {onRetry && (
         <button
+          type="button"
           className="mt-3 text-sm font-medium text-primary underline-offset-4 hover:underline"
           onClick={onRetry}
         >

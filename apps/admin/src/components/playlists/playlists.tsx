@@ -445,22 +445,7 @@ function SlideCard({
               />
             </>
           )}
-          {slide.template === "clock" && (
-            <Controller
-              control={form.control}
-              name={`${p}.options.showWeather` as never}
-              render={({ field }) => (
-                <label className="flex items-center gap-2 text-sm">
-                  <Switch
-                    checked={Boolean(field.value)}
-                    disabled={disabled}
-                    onCheckedChange={field.onChange}
-                  />{" "}
-                  Show weather
-                </label>
-              )}
-            />
-          )}
+          {/* The clock slide's weather option stays hidden until a weather provider is chosen (see docs/acceptance.md). */}
           <div>
             <button
               type="button"

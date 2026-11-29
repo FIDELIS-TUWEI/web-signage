@@ -19,6 +19,7 @@ import type { SyncStatus } from "../use-sync";
 import { createCommandProcessor } from "./commands";
 import { getDiagnostics, registerActions, updateDiagnostics } from "./controller";
 import { collectTelemetry, recordError } from "./telemetry";
+import { OTA_CHECK_MS } from "../update/policy";
 import { applyIfSafe, checkForUpdates } from "../update/updater";
 
 const HEARTBEAT_MS = 60_000;
@@ -102,10 +103,8 @@ export function useDeviceServices(opts: {
           ...(await heartbeat()),
           contentVersion: latest.current.manifest?.contentVersion ?? null,
         }),
-        check_app_update: async () => ({
-          supported: false,
-          note: "In-app updates arrive in Phase 6",
-        }),
+        // Checks OTA + APK now; anything found is applied at the next slide boundary.
+        check_app_update: async () => ({ ...(await checkForUpdates({ urgent: true })) }),
       },
     });
   }, [refresh, identify, heartbeat]);
@@ -130,10 +129,10 @@ export function useDeviceServices(opts: {
     };
   }, [heartbeat]);
 
-  // Update checks: OTA every 30 min, APK every 6 h (each check covers both; APK is a no-op on Play builds).
+  // Update checks: OTA every 30 min, APK every 6 h (throttled in the updater; a no-op on Play builds).
   useEffect(() => {
     const first = setTimeout(() => void checkForUpdates(), 30_000);
-    const ota = setInterval(() => void checkForUpdates(), 30 * 60_000);
+    const ota = setInterval(() => void checkForUpdates(), OTA_CHECK_MS);
     return () => {
       clearTimeout(first);
       clearInterval(ota);

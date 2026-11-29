@@ -49,4 +49,16 @@ describe("build variants", () => {
       /Unknown APP_VARIANT/,
     );
   });
+
+  it("adds the Sentry upload plugin only when a Sentry project is configured", () => {
+    const names = (env: Record<string, string>) =>
+      (
+        buildConfig({}, { APP_VARIANT: "sideload", ...env } as unknown as NodeJS.ProcessEnv)
+          .plugins ?? []
+      ).map((p) => (Array.isArray(p) ? p[0] : p));
+    expect(names({})).not.toContain("@sentry/react-native/expo");
+    expect(names({ SENTRY_ORG: "pulse", SENTRY_PROJECT: "pulse-player" })).toContain(
+      "@sentry/react-native/expo",
+    );
+  });
 });

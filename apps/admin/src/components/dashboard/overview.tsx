@@ -89,7 +89,13 @@ export function DashboardOverview() {
             <Skeleton className="h-8 w-20" />
           )}
           <p className="mt-1 text-xs text-muted-foreground">
-            Screen pairing arrives with the player app.
+            {!d
+              ? " "
+              : d.screens.total === 0
+                ? "No screens paired yet"
+                : d.screens.online === d.screens.total
+                  ? "All screens online"
+                  : `${d.screens.total - d.screens.online} offline (no heartbeat for 2 min)`}
           </p>
         </Tile>
         <Tile title="Live content" icon={Send} href="/playlists">

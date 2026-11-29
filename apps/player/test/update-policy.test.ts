@@ -1,8 +1,10 @@
 import { zonedLocalToUtc } from "@pulse/shared";
 import {
   inMaintenanceWindow,
+  APK_CHECK_MS,
   parseVersionCode,
   shouldApplyOta,
+  shouldCheckApk,
   shouldInstallApk,
 } from "../src/update/policy";
 
@@ -59,5 +61,13 @@ describe("update policy", () => {
     expect(parseVersionCode("12")).toBe(12);
     expect(parseVersionCode(null)).toBe(0);
     expect(parseVersionCode("abc")).toBe(0);
+  });
+
+  it("asks the CMS for a new APK at most every 6 hours unless asked to", () => {
+    const t0 = 1_000_000;
+    expect(shouldCheckApk(null, t0, false)).toBe(true);
+    expect(shouldCheckApk(t0, t0 + 30 * 60_000, false)).toBe(false);
+    expect(shouldCheckApk(t0, t0 + APK_CHECK_MS, false)).toBe(true);
+    expect(shouldCheckApk(t0, t0 + 60_000, true)).toBe(true);
   });
 });

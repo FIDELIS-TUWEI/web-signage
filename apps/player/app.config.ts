@@ -89,6 +89,15 @@ export function buildConfig(
       ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
       // HOME launcher + lock-task kiosk (see plugins/ and modules/pulse-kiosk).
       "./plugins/with-signage-launcher.js",
+      // Source-map / debug-symbol upload on EAS (needs SENTRY_AUTH_TOKEN as an EAS secret).
+      ...(env.SENTRY_ORG && env.SENTRY_PROJECT
+        ? [
+            [
+              "@sentry/react-native/expo",
+              { organization: env.SENTRY_ORG, project: env.SENTRY_PROJECT },
+            ] as [string, Record<string, string>],
+          ]
+        : []),
     ],
     extra: {
       // Baked at build time (EAS environment variable); see .env.example.

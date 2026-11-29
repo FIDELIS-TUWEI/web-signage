@@ -5,11 +5,29 @@
     "build": {
       "dependsOn": ["^build"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"],
-      "env": ["MONGODB_URI", "AUTH_SECRET", "APP_URL", "NEXT_OUTPUT", "SENTRY_*", "ABLY_*"]
+      "env": [
+        "MONGODB_URI",
+        "AUTH_SECRET",
+        "APP_URL",
+        "NEXT_OUTPUT",
+        "NEXT_PUBLIC_*",
+        "SENTRY_*",
+        "ABLY_*",
+        "S3_ENDPOINT"
+      ]
     },
-    "dev": { "cache": false, "persistent": true },
-    "lint": { "dependsOn": ["^lint"] },
-    "typecheck": { "dependsOn": ["^typecheck"] },
-    "test": { "outputs": ["coverage/**"] }
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "typecheck": {
+      "dependsOn": ["^typecheck"]
+    },
+    "test": {
+      "outputs": ["coverage/**"]
+    }
   }
 }

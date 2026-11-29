@@ -30,6 +30,15 @@ export function shouldInstallApk(c: ApplyContext & { deviceOwner: boolean }): bo
   return c.urgent || inMaintenanceWindow(c.now, c.timezone);
 }
 
+/** OTA checks are cheap (EAS CDN); APK checks hit the CMS, so they run less often. */
+export const OTA_CHECK_MS = 30 * 60_000;
+export const APK_CHECK_MS = 6 * 3_600_000;
+
+/** Whether this update round should also ask the CMS for a newer APK. */
+export function shouldCheckApk(lastCheckAt: number | null, now: number, urgent: boolean): boolean {
+  return urgent || lastCheckAt === null || now - lastCheckAt >= APK_CHECK_MS;
+}
+
 /** Don't retry a failed/ignored install more often than this. */
 export const APK_RETRY_MS = 6 * 3_600_000;
 

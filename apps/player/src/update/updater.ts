@@ -10,7 +10,13 @@ import {
   sha256File,
 } from "pulse-kiosk";
 import { getLatestRelease } from "../api";
-import { APK_RETRY_MS, parseVersionCode, shouldApplyOta, shouldInstallApk } from "./policy";
+import {
+  APK_RETRY_MS,
+  parseVersionCode,
+  shouldApplyOta,
+  shouldCheckApk,
+  shouldInstallApk,
+} from "./policy";
 
 /**
  * Two update layers:
@@ -35,6 +41,7 @@ let pending: Pending | null = null;
 let urgent = false;
 let status: string | null = null;
 let checking: Promise<UpdateCheckResult> | null = null;
+let lastApkCheckAt: number | null = null;
 
 export interface UpdateCheckResult {
   ota: "disabled" | "none" | "ready" | "error";
@@ -104,25 +111,36 @@ async function checkOta(): Promise<UpdateCheckResult["ota"]> {
   return "ready";
 }
 
-/** Check both layers. `urgent` (admin "Check update") applies at the very next slide boundary. */
+/**
+ * Check for updates. OTA every round (30 min); the APK at most every 6 h.
+ * `urgent` (the CMS "Check update" command) checks both now and applies a
+ * found update at the very next slide boundary.
+ */
 export function checkForUpdates(opts: { urgent?: boolean } = {}): Promise<UpdateCheckResult> {
   if (opts.urgent) urgent = true;
   checking ??= (async () => {
     const result: UpdateCheckResult = { ota: "none", apk: "none" };
-    try {
-      result.apk = await checkApk();
-      if (pending?.kind === "apk") result.apkVersion = pending.versionName;
-    } catch (err) {
-      result.apk = "error";
-      result.error = err instanceof Error ? err.message : String(err);
-      status = `apk:error ${result.error}`.slice(0, 120);
+    if (shouldCheckApk(lastApkCheckAt, Date.now(), urgent)) {
+      try {
+        result.apk = await checkApk();
+        lastApkCheckAt = Date.now();
+      } catch (err) {
+        result.apk = "error";
+        result.error = err instanceof Error ? err.message : String(err);
+        status = `apk:error ${result.error}`.slice(0, 120);
+      }
+    } else if (pending?.kind === "apk") {
+      result.apk = "ready";
     }
+    if (pending?.kind === "apk") result.apkVersion = pending.versionName;
     try {
       result.ota = await checkOta();
     } catch (err) {
       result.ota = "error";
       result.error ??= err instanceof Error ? err.message : String(err);
     }
+    // Nothing to apply: don't let a stale "urgent" make a later routine update restart mid-day.
+    if (!pending) urgent = false;
     return result;
   })().finally(() => {
     checking = null;
