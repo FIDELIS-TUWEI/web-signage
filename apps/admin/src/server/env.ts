@@ -1,0 +1,47 @@
+import "server-only";
+import { z } from "zod";
+
+const base64Key32 = z
+  .string()
+  .refine((v) => Buffer.from(v, "base64").length === 32, "Must be 32 random bytes, base64 encoded");
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
+  MONGODB_DB: z.string().min(1).default("signage"),
+  /** Auth.js cookie/JWT encryption secret. */
+  AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
+  /** AES-256-GCM key for secrets at rest (TOTP seeds). */
+  AUTH_ENCRYPTION_KEY: base64Key32,
+  /** Public origin of the CMS, used to build invite/reset links. */
+  APP_URL: z.url().default("http://localhost:3000"),
+  /** Shared secret for /api/cron/* (Vercel Cron or a system cron on Lightsail). */
+  CRON_SECRET: z.string().min(24).optional(),
+  AUDIT_RETENTION_DAYS: z.coerce.number().int().min(30).max(3650).default(365),
+  LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
+  /** Number of reverse proxies in front of the app (Vercel/nginx) for client-IP extraction. */
+  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+let cached: Env | undefined;
+
+/** Validated environment. Lazy so `next build` doesn't require runtime secrets. */
+export function env(): Env {
+  if (cached) return cached;
+  const parsed = envSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((i) => `  - ${i.path.join(".")}: ${i.message}`)
+      .join("\n");
+    throw new Error(`Invalid environment configuration:\n${issues}`);
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+/** Test helper: forget the cached env after mutating process.env. */
+export function resetEnvCache() {
+  cached = undefined;
+}

@@ -1,0 +1,237 @@
+"use client";
+
+import { type VenueDTO, ZONE_KINDS, type ZoneDTO, type ZoneKind } from "@signage/shared";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { EmptyState, ErrorState, PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api } from "@/lib/api";
+import { useSession } from "@/lib/session-context";
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+
+function ZonesCard({ propertyId }: { propertyId: string }) {
+  const qc = useQueryClient();
+  const key = ["zones", propertyId];
+  const zones = useQuery({
+    queryKey: key,
+    queryFn: () => api.get<{ items: ZoneDTO[] }>(`/api/properties/${propertyId}/zones`),
+  });
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState<ZoneKind>("lobby");
+  const add = useMutation({
+    mutationFn: () =>
+      api.post(`/api/properties/${propertyId}/zones`, { name, slug: slugify(name), kind }),
+    onSuccess: () => {
+      setName("");
+      toast.success("Zone added");
+      void qc.invalidateQueries({ queryKey: key });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.del(`/api/properties/${propertyId}/zones/${id}`),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Zones</CardTitle>
+        <CardDescription>
+          Areas screens are grouped into, e.g. Lobby, Reception, Restaurant.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim().length >= 2) add.mutate();
+          }}
+        >
+          <div className="min-w-40 flex-1 space-y-1">
+            <Label htmlFor="zone-name">Name</Label>
+            <Input
+              id="zone-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Main lobby"
+            />
+          </div>
+          <div className="w-40 space-y-1">
+            <Label>Kind</Label>
+            <Select value={kind} onValueChange={(v) => setKind(v as ZoneKind)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {ZONE_KINDS.map((k) => (
+                  <SelectItem key={k} value={k} className="capitalize">
+                    {k}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button type="submit" disabled={add.isPending}>
+            <Plus className="h-4 w-4" /> Add
+          </Button>
+        </form>
+        {zones.isError ? (
+          <ErrorState error={zones.error} onRetry={() => void zones.refetch()} />
+        ) : zones.isPending ? (
+          <Skeleton className="h-24 w-full" />
+        ) : zones.data.items.length === 0 ? (
+          <EmptyState title="No zones yet" />
+        ) : (
+          <ul className="divide-y rounded-md border">
+            {zones.data.items.map((z) => (
+              <li key={z.id} className="flex items-center justify-between px-3 py-2 text-sm">
+                <span>
+                  {z.name}{" "}
+                  <span className="text-xs capitalize text-muted-foreground">· {z.kind}</span>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Delete ${z.name}`}
+                  onClick={() => remove.mutate(z.id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function VenuesCard({ propertyId }: { propertyId: string }) {
+  const qc = useQueryClient();
+  const key = ["venues", propertyId];
+  const venues = useQuery({
+    queryKey: key,
+    queryFn: () => api.get<{ items: VenueDTO[] }>(`/api/properties/${propertyId}/venues`),
+  });
+  const [name, setName] = useState("");
+  const [floor, setFloor] = useState("");
+  const add = useMutation({
+    mutationFn: () =>
+      api.post(`/api/properties/${propertyId}/venues`, { name, floor: floor || undefined }),
+    onSuccess: () => {
+      setName("");
+      setFloor("");
+      toast.success("Venue added");
+      void qc.invalidateQueries({ queryKey: key });
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api.del(`/api/properties/${propertyId}/venues/${id}`),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
+  });
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Venues</CardTitle>
+        <CardDescription>Meeting rooms and function spaces used by events.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim().length >= 2) add.mutate();
+          }}
+        >
+          <div className="min-w-40 flex-1 space-y-1">
+            <Label htmlFor="venue-name">Name</Label>
+            <Input
+              id="venue-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Kilimanjaro Room"
+            />
+          </div>
+          <div className="w-28 space-y-1">
+            <Label htmlFor="venue-floor">Floor</Label>
+            <Input
+              id="venue-floor"
+              value={floor}
+              onChange={(e) => setFloor(e.target.value)}
+              placeholder="2"
+            />
+          </div>
+          <Button type="submit" disabled={add.isPending}>
+            <Plus className="h-4 w-4" /> Add
+          </Button>
+        </form>
+        {venues.isError ? (
+          <ErrorState error={venues.error} onRetry={() => void venues.refetch()} />
+        ) : venues.isPending ? (
+          <Skeleton className="h-24 w-full" />
+        ) : venues.data.items.length === 0 ? (
+          <EmptyState title="No venues yet" />
+        ) : (
+          <ul className="divide-y rounded-md border">
+            {venues.data.items.map((v) => (
+              <li key={v.id} className="flex items-center justify-between px-3 py-2 text-sm">
+                <span>
+                  {v.name}{" "}
+                  {v.floor && (
+                    <span className="text-xs text-muted-foreground">· Floor {v.floor}</span>
+                  )}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Delete ${v.name}`}
+                  onClick={() => remove.mutate(v.id)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export function SettingsPage() {
+  const { property } = useSession();
+  if (!property) return <EmptyState title="No property selected" />;
+  return (
+    <>
+      <PageHeader
+        title="Settings"
+        description={`${property.name} · timezone ${property.timezone}`}
+      />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <ZonesCard propertyId={property.id} />
+        <VenuesCard propertyId={property.id} />
+      </div>
+    </>
+  );
+}

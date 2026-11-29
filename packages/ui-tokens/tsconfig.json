@@ -1,0 +1,4 @@
+{
+  "extends": "@signage/tsconfig/base.json",
+  "include": ["src"]
+}

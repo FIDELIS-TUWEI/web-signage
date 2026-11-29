@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "tooling/*"
+
+# Expo / React Native need a flat node_modules in a pnpm monorepo.
+nodeLinker: hoisted
+autoInstallPeers: true
+strictPeerDependencies: false
+onlyBuiltDependencies:
+  - mongodb-memory-server
+  - esbuild
+  - sharp
+  - "@sentry/cli"
+  - unrs-resolver

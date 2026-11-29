@@ -1,0 +1,4 @@
+legacy/
+pnpm-lock.yaml
+.next/
+coverage/
