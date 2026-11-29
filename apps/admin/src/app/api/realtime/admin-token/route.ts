@@ -1,6 +1,5 @@
 import { channels, hasGlobalPropertyAccess, type RealtimeTokenDTO } from "@pulse/shared";
 import { Property } from "@/server/db/models";
-import { ApiError } from "@/server/http/errors";
 import { json, route } from "@/server/http/route";
 import { createTokenRequest } from "@/server/realtime/ably";
 
@@ -12,7 +11,8 @@ export const GET = route({ permission: "screen:read" }, async (ctx) => {
   const list = ids.map((id) => channels.adminProperty(id));
   const capability = Object.fromEntries(list.map((c) => [c, ["subscribe"]]));
   const tokenRequest = await createTokenRequest(`user:${ctx.user.id}`, capability, 30 * 60_000);
-  if (!tokenRequest) throw new ApiError(503, "realtime_unconfigured", "Realtime is not configured");
+  // Not configured: a normal answer (not an error) so browsers don't log noise; the CMS falls back to polling.
+  if (!tokenRequest) return json({ enabled: false });
   const body: RealtimeTokenDTO = {
     tokenRequest: tokenRequest as unknown as Record<string, unknown>,
     channels: list,

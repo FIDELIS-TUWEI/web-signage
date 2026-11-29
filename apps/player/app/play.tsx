@@ -1,15 +1,26 @@
+import type { DeviceCommandDTO } from "@pulse/shared";
 import { PlayerUIProvider, useSlideRotation } from "@pulse/player-ui";
 import { getTheme } from "@pulse/ui-tokens";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { router } from "expo-router";
-import { useEffect, useMemo } from "react";
-import { ActivityIndicator, Text, useWindowDimensions, View } from "react-native";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  Text,
+  useTVEventHandler,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { serverNow } from "@/clock";
+import { clearMediaCache } from "@/cache/media-cache";
+import { clearContentState } from "@/cache/store";
+import { createSequenceDetector, createTapCounter, MAINTENANCE_SEQUENCE } from "@/device/gestures";
+import { IdentifyOverlay } from "@/device/identify-overlay";
+import { useDeviceServices } from "@/device/use-device-services";
 import { nativeMedia } from "@/media";
 import { Stage } from "@/stage";
 import { clearDevice } from "@/storage";
-import { clearMediaCache } from "@/cache/media-cache";
-import { clearContentState } from "@/cache/store";
 import { useSync } from "@/use-sync";
 
 const LOCKS = {
@@ -19,11 +30,25 @@ const LOCKS = {
 } as const;
 
 export default function PlayScreen() {
-  const { manifest, revoked, status } = useSync();
+  // Realtime commands → device services (wired through a ref to avoid a dependency cycle).
+  const commandRef = useRef<((c: DeviceCommandDTO) => void) | null>(null);
+  const { manifest, revoked, status, refresh } = useSync({
+    onCommand: (c) => commandRef.current?.(c),
+  });
   const error = status.error;
   const { width, height } = useWindowDimensions();
   const rotation = useSlideRotation(manifest, serverNow);
   const shown = rotation.manifest ?? manifest;
+
+  const [identifyUntil, setIdentifyUntil] = useState(0);
+  const identify = useCallback(
+    (seconds: number) => setIdentifyUntil(Date.now() + seconds * 1000),
+    [],
+  );
+  const { processCommand } = useDeviceServices({ manifest, status, refresh, identify });
+  useEffect(() => {
+    commandRef.current = (c) => void processCommand(c);
+  }, [processCommand]);
 
   // Unpaired in the CMS → forget the token and show a new pairing code.
   useEffect(() => {
@@ -40,6 +65,18 @@ export default function PlayScreen() {
     void ScreenOrientation.lockAsync(LOCKS[orientation]);
   }, [orientation]);
 
+  // Hidden maintenance menu: ↑↑↓↓←→←→ on the remote, or 5 taps top-left.
+  const [detectKeys] = useState(() => createSequenceDetector(MAINTENANCE_SEQUENCE, 6000));
+  const [countTap] = useState(() => createTapCounter(5, 3000));
+  const openMaintenance = useCallback(() => router.push("/maintenance"), []);
+  const onRemote = useCallback(
+    (evt: { eventType?: string }) => {
+      if (evt.eventType && detectKeys(evt.eventType)) openMaintenance();
+    },
+    [detectKeys, openMaintenance],
+  );
+  useTVEventHandler(onRemote);
+
   const ui = useMemo(() => {
     if (!shown) return null;
     const logo = shown.property.logoMediaId ? shown.media[shown.property.logoMediaId] : undefined;
@@ -55,6 +92,16 @@ export default function PlayScreen() {
     };
   }, [shown, width, height]);
 
+  const cornerTap = (
+    <Pressable
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      focusable={false}
+      onPress={() => countTap() && openMaintenance()}
+      style={{ position: "absolute", left: 0, top: 0, width: 140, height: 140 }}
+    />
+  );
+
   if (!shown || !ui) {
     return (
       <View
@@ -66,6 +113,7 @@ export default function PlayScreen() {
             Waiting for network…
           </Text>
         ) : null}
+        {cornerTap}
       </View>
     );
   }
@@ -81,6 +129,15 @@ export default function PlayScreen() {
           onVideoEnd={rotation.advance}
         />
       </PlayerUIProvider>
+      {identifyUntil > 0 && (
+        <IdentifyOverlay
+          until={identifyUntil}
+          onDone={() => setIdentifyUntil(0)}
+          screenName={shown.screen.name}
+          zoneName={shown.screen.zoneName}
+          propertyName={shown.property.name}
+        />
+      )}
       {!status.online && (
         // Small, unobtrusive hint for staff: content is playing from the on-device cache.
         <View
@@ -98,6 +155,7 @@ export default function PlayScreen() {
           <Text style={{ color: "#F8FAFC", fontSize: 14 }}>Offline · playing saved content</Text>
         </View>
       )}
+      {cornerTap}
     </View>
   );
 }

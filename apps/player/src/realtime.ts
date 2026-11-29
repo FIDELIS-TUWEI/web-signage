@@ -1,4 +1,4 @@
-import { REALTIME_EVENTS, type RealtimeTokenDTO } from "@pulse/shared";
+import { type DeviceCommandDTO, REALTIME_EVENTS, type RealtimeTokenDTO } from "@pulse/shared";
 import * as Ably from "ably";
 import { API_URL } from "./config";
 import { getDeviceToken } from "./storage";
@@ -28,6 +28,7 @@ async function fetchToken(): Promise<RealtimeTokenDTO | "unconfigured"> {
 export function startRealtime(
   onSignal: (s: RealtimeSignal) => void,
   onState: (s: RealtimeState) => void,
+  onCommand: (cmd: DeviceCommandDTO) => void = () => undefined,
 ): () => void {
   let client: Ably.Realtime | null = null;
   let stopped = false;
@@ -91,6 +92,7 @@ export function startRealtime(
         if (msg.name === REALTIME_EVENTS.contentUpdated) onSignal("content");
         else if (msg.name === REALTIME_EVENTS.screenUpdated) onSignal("screen");
         else if (msg.name === REALTIME_EVENTS.screenRevoked) onSignal("revoked");
+        else if (msg.name === REALTIME_EVENTS.command) onCommand(msg.data as DeviceCommandDTO);
       });
       if (name.startsWith("screen:"))
         void ch.presence.enter({ at: new Date().toISOString() }).catch(() => undefined);

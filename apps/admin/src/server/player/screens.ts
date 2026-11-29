@@ -36,6 +36,7 @@ export function toScreenDTO(
       showClock: s.settings?.showClock ?? true,
       showWeather: s.settings?.showWeather ?? false,
       volume: s.settings?.volume ?? 0,
+      kioskEnabled: s.settings?.kioskEnabled ?? false,
     },
     telemetry: Object.fromEntries(
       Object.entries(t).filter(([, v]) => v !== null && v !== undefined),

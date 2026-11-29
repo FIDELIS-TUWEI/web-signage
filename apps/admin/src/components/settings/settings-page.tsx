@@ -219,8 +219,89 @@ function VenuesCard({ propertyId }: { propertyId: string }) {
   );
 }
 
+function MaintenancePinCard({ propertyId }: { propertyId: string }) {
+  const qc = useQueryClient();
+  const key = ["maintenance-pin", propertyId];
+  const status = useQuery({
+    queryKey: key,
+    queryFn: () => api.get<{ set: boolean }>(`/api/properties/${propertyId}/maintenance-pin`),
+  });
+  const [pin, setPin] = useState("");
+  const save = useMutation({
+    mutationFn: (value: string | null) =>
+      api.put<{ set: boolean }>(`/api/properties/${propertyId}/maintenance-pin`, { pin: value }),
+    onSuccess: (r) => {
+      setPin("");
+      toast.success(
+        r.set
+          ? "PIN saved — screens pick it up on their next sync"
+          : "PIN removed — maintenance menu locked",
+      );
+      void qc.invalidateQueries({ queryKey: key });
+    },
+  });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Screen maintenance PIN</CardTitle>
+        <CardDescription>
+          Unlocks the hidden menu on screens (5 taps top-left, or ↑↑↓↓←→←→ on the remote). Works
+          offline. Share it only with IT staff.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <p className="text-sm">
+          Status:{" "}
+          {status.isPending ? (
+            "…"
+          ) : status.data?.set ? (
+            <span className="font-medium text-success">PIN set</span>
+          ) : (
+            <span className="font-medium text-warning">Not set — menu locked</span>
+          )}
+        </p>
+        <form
+          className="flex flex-wrap items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (/^\d{4,8}$/.test(pin)) save.mutate(pin);
+            else toast.error("Use 4 to 8 digits");
+          }}
+        >
+          <div className="space-y-1">
+            <Label htmlFor="mpin">{status.data?.set ? "New PIN" : "PIN"}</Label>
+            <Input
+              id="mpin"
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={8}
+              className="w-40"
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
+            />
+          </div>
+          <Button type="submit" disabled={save.isPending}>
+            Save PIN
+          </Button>
+          {status.data?.set && (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={save.isPending}
+              onClick={() => save.mutate(null)}
+            >
+              Remove
+            </Button>
+          )}
+        </form>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function SettingsPage() {
-  const { property } = useSession();
+  const { property, can } = useSession();
   if (!property) return <EmptyState title="No property selected" />;
   return (
     <>
@@ -231,6 +312,7 @@ export function SettingsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <ZonesCard propertyId={property.id} />
         <VenuesCard propertyId={property.id} />
+        {can("screen:manage") && <MaintenancePinCard propertyId={property.id} />}
       </div>
     </>
   );

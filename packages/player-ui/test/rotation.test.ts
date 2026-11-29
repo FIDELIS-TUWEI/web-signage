@@ -61,6 +61,7 @@ describe("currentSlideChanged", () => {
       timezone: "Africa/Nairobi",
       themeKey: "neutral",
       logoMediaId: null,
+      maintenancePinHash: null,
     },
     screen: {
       id: "s",
@@ -68,7 +69,7 @@ describe("currentSlideChanged", () => {
       orientation: "landscape",
       zoneId: null,
       zoneName: null,
-      settings: { showClock: true, showWeather: false, volume: 0 },
+      settings: { showClock: true, showWeather: false, volume: 0, kioskEnabled: false },
     },
     playlists: [{ id: "pl", name: "pl", priority: 1, level: "property", window: null, slides }],
     events: [],

@@ -40,6 +40,7 @@ function manifest(m: Manifest["media"]): Manifest {
       timezone: "Africa/Nairobi",
       themeKey: "neutral",
       logoMediaId: null,
+      maintenancePinHash: null,
     },
     screen: {
       id: "s",
@@ -47,7 +48,7 @@ function manifest(m: Manifest["media"]): Manifest {
       orientation: "landscape",
       zoneId: null,
       zoneName: null,
-      settings: { showClock: true, showWeather: false, volume: 0 },
+      settings: { showClock: true, showWeather: false, volume: 0, kioskEnabled: false },
     },
     playlists: [],
     events: [],

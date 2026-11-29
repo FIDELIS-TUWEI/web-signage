@@ -1,4 +1,4 @@
-import type { Manifest } from "@pulse/shared";
+import type { DeviceCommandDTO, Manifest } from "@pulse/shared";
 import * as Network from "expo-network";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
@@ -32,7 +32,11 @@ export interface SyncStatus {
  * persisted, their media downloaded in the background, and only then handed
  * to the player — which swaps at the next slide boundary.
  */
-export function useSync() {
+export function useSync(opts: { onCommand?: (cmd: DeviceCommandDTO) => void } = {}) {
+  const onCommand = useRef(opts.onCommand);
+  useEffect(() => {
+    onCommand.current = opts.onCommand;
+  });
   const cached = useRef(loadCachedManifest());
   const [manifest, setManifest] = useState<Manifest | null>(() =>
     cached.current ? localize(cached.current.manifest) : null,
@@ -129,6 +133,7 @@ export function useSync() {
     const stopRealtime = startRealtime(
       () => signal(),
       (realtime) => setStatus((s) => ({ ...s, realtime })),
+      (cmd) => onCommand.current?.(cmd),
     );
     const app = AppState.addEventListener("change", (s) => s === "active" && signal());
     const net = Network.addNetworkStateListener((st) => {

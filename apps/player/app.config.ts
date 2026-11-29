@@ -52,6 +52,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     "expo-video",
     ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
+    // HOME launcher + lock-task kiosk (see plugins/ and modules/pulse-kiosk).
+    "./plugins/with-signage-launcher.js",
   ],
   extra: {
     // Baked at build time; see .env.example.

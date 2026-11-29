@@ -107,6 +107,13 @@ describe("CMS realtime token", () => {
     ).toEqual([`admin:property:${voco}`, `admin:property:${argyle}`].sort());
   });
 
+  it("answers {enabled:false} (not an error) when realtime isn't configured", async () => {
+    await signInAs(await makeUser("viewer", [voco]));
+    const res = await call(adminToken.GET, "/x");
+    expect(res.status).toBe(200);
+    expect(res.json).toEqual({ enabled: false });
+  });
+
   it("requires sign-in", async () => {
     setKey(FAKE_KEY);
     expect((await call(adminToken.GET, "/x")).status).toBe(401);

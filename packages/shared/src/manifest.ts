@@ -79,6 +79,11 @@ export interface Manifest {
     timezone: string;
     themeKey: string;
     logoMediaId: string | null;
+    /**
+     * Salted SHA-256 of the maintenance-menu PIN ("v1$salt$hex"), so the menu
+     * can be unlocked offline. null = no PIN set → menu stays locked.
+     */
+    maintenancePinHash: string | null;
   };
   screen: {
     id: string | null;
@@ -86,7 +91,7 @@ export interface Manifest {
     orientation: Orientation | "auto";
     zoneId: string | null;
     zoneName: string | null;
-    settings: { showClock: boolean; showWeather: boolean; volume: number };
+    settings: { showClock: boolean; showWeather: boolean; volume: number; kioskEnabled: boolean };
   };
   playlists: ManifestPlaylist[];
   events: ManifestEvent[];

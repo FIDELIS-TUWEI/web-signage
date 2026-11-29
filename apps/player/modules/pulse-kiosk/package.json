@@ -1,0 +1,7 @@
+{
+  "name": "pulse-kiosk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pulse Signage native helpers: boot start, crash restart, lock-task kiosk, device diagnostics.",
+  "main": "src/index.ts"
+}

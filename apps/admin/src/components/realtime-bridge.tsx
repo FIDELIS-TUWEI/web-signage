@@ -8,8 +8,9 @@ import { useSession } from "@/lib/session-context";
 
 async function fetchToken(): Promise<RealtimeTokenDTO | null> {
   const res = await fetch("/api/realtime/admin-token", { credentials: "same-origin" });
-  if (!res.ok) return null; // 503 = realtime not configured → rely on polling
-  return (await res.json()) as RealtimeTokenDTO;
+  if (!res.ok) return null;
+  const body = (await res.json()) as RealtimeTokenDTO | { enabled: false };
+  return "tokenRequest" in body ? body : null; // not configured → rely on polling
 }
 
 /**

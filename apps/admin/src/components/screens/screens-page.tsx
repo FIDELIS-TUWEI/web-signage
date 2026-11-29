@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/table";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session-context";
+import { ScreenCommands, ScreenHealth } from "./screen-ops";
 
 const ORIENTATION_LABEL: Record<ScreenOrientation, string> = {
   landscape: "Landscape",
@@ -229,10 +230,9 @@ function ScreenDialog({ screen, onClose }: { screen: ScreenDTO | null; onClose()
     },
   });
   if (!screen) return null;
-  const t = screen.telemetry;
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-h-[90dvh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{screen.name}</DialogTitle>
           <DialogDescription>
@@ -302,27 +302,22 @@ function ScreenDialog({ screen, onClose }: { screen: ScreenDTO | null; onClose()
               />
               Video sound
             </label>
+            <label
+              className="flex items-center gap-2"
+              title="Locks the screen to the player. Needs the device provisioned as device owner — see the screen setup guide."
+            >
+              <Switch
+                disabled={!editable}
+                checked={v.settings.kioskEnabled}
+                onCheckedChange={(c) =>
+                  setDraft((d) => ({ ...d, settings: { ...v.settings, kioskEnabled: c } }))
+                }
+              />
+              Kiosk lock
+            </label>
           </div>
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1 rounded-md bg-muted/50 p-3 text-xs">
-            <dt className="text-muted-foreground">Device</dt>
-            <dd>{t.model ?? "—"}</dd>
-            <dt className="text-muted-foreground">Android</dt>
-            <dd>{t.androidVersion ?? "—"}</dd>
-            <dt className="text-muted-foreground">App</dt>
-            <dd>
-              {t.appVersion ?? "—"} {t.buildNumber ? `(${t.buildNumber})` : ""}
-            </dd>
-            <dt className="text-muted-foreground">Resolution</dt>
-            <dd>{t.resolution ?? "—"}</dd>
-            <dt className="text-muted-foreground">Content</dt>
-            <dd>
-              {screen.contentVersion >= screen.propertyContentVersion
-                ? "Up to date"
-                : `Behind (v${screen.contentVersion} of v${screen.propertyContentVersion})`}
-            </dd>
-            <dt className="text-muted-foreground">IP</dt>
-            <dd>{t.ip ?? "—"}</dd>
-          </dl>
+          <ScreenHealth screen={screen} />
+          <ScreenCommands screen={screen} />
         </div>
         <DialogFooter className="gap-2 sm:justify-between">
           <div className="flex gap-2">

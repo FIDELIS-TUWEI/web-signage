@@ -8,7 +8,7 @@ import { publish } from "../realtime/ably";
 export interface ContentChange {
   entityType: string;
   entityId: string | Types.ObjectId;
-  action: "publish" | "unpublish" | "rollback" | "archive";
+  action: "publish" | "unpublish" | "rollback" | "archive" | "settings";
 }
 
 /**

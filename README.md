@@ -128,6 +128,24 @@ sequenceDiagram
   With no internet, a screen keeps playing (and starts after a reboot) from its cache, showing a small "Offline" badge.
 - **Without Ably** (`ABLY_API_KEY` unset), everything still works: screens fall back to the 60 s sync.
 
+## Kiosk, health & remote control (Phase 5)
+
+- **Boot:** the player is a HOME launcher (plus LEANBACK for Android TV) and has a `BOOT_COMPLETED` receiver, so
+  power-on goes straight to playback. All native changes are made through `apps/player/plugins` and the local Expo
+  module `apps/player/modules/pulse-kiosk` (Kotlin), so they are prebuild-safe.
+- **Kiosk:** lock-task mode once provisioned as device owner. It is turned on per screen in the CMS. See
+  [docs/screen-setup.md](docs/screen-setup.md).
+- **Crash recovery:** a native handler relaunches the app about 2 s after a crash, backing off to 2 min if it crashes
+  5+ times in 10 min. A React error boundary recovers render errors.
+- **Heartbeat (60 s):** reports versions, uptime, storage, media cache, memory, network and LAN IP, kiosk state,
+  realtime state and the last error. It is stored as a 14-day time series, and the screen dialog shows a 24 h memory
+  trend for leak checks.
+- **Remote commands:** refresh, identify, diagnostics, clear cache, reload app and check update. Each is pushed over
+  realtime and also returned by the heartbeat. Screens skip duplicates, acknowledge each command, and commands expire
+  after 1 h. Everything is audited.
+- **Maintenance menu:** ↑↑↓↓←→←→ on the remote, or 5 taps top-left. It is unlocked by the property PIN, which is
+  verified offline against a salted hash that is only ever sent to paired devices.
+
 ## Roles
 
 | Capability                                                | Super Admin |           IT Manager            | Content Editor | Viewer |

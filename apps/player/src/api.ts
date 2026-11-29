@@ -1,4 +1,11 @@
-import type { Manifest, PairStartDTO, PairStatusDTO, PlayerSessionDTO } from "@pulse/shared";
+import type {
+  Manifest,
+  PairStartDTO,
+  PairStatusDTO,
+  PlayerSessionDTO,
+  DeviceInfo,
+  HeartbeatResponseDTO,
+} from "@pulse/shared";
 import { ApiClientError, createApiClient } from "@pulse/shared/api-client";
 import { observeServerTime } from "./clock";
 import { API_URL } from "./config";
@@ -69,3 +76,18 @@ export async function fetchManifest(
 export function isRevoked(err: unknown): boolean {
   return err instanceof ApiClientError && err.status === 401;
 }
+
+// ── Phase 5: heartbeat, command acks, self-unpair ───────────────────────────
+
+export const sendHeartbeat = (body: {
+  contentVersion: number | null;
+  device: Partial<DeviceInfo>;
+  telemetry: Record<string, unknown>;
+}) => client.post<HeartbeatResponseDTO>("/api/player/heartbeat", body);
+
+export const ackCommand = (
+  id: string,
+  body: { status: "acked" | "failed"; result: Record<string, unknown> | null },
+) => client.post<void>(`/api/player/commands/${encodeURIComponent(id)}/ack`, body);
+
+export const unpairSelf = () => client.post<void>("/api/player/unpair");

@@ -42,7 +42,7 @@ export function deviceRoute(handler: (ctx: DeviceContext) => Promise<Response>) 
       if (!screen.lastSeenAt || Date.now() - screen.lastSeenAt.getTime() > SEEN_THROTTLE_MS) {
         await Screen.updateOne(
           { _id: screen._id },
-          { $set: { lastSeenAt: new Date(), "telemetry.ip": ip } },
+          { $set: { lastSeenAt: new Date(), "telemetry.publicIp": ip } },
           { timestamps: false },
         );
       }

@@ -64,9 +64,13 @@ export async function buildManifest(
   target: BuildTarget,
   source: Source,
   now = new Date(),
+  opts: { forDevice?: boolean } = {},
 ): Promise<Manifest> {
   const pid = oid(target.propertyId);
-  const property = await Property.findById(pid).lean();
+  // The maintenance PIN hash is only ever sent to paired devices, never to CMS previews.
+  const property = await Property.findById(pid)
+    .select(opts.forDevice ? "+settings.maintenancePinHash" : "")
+    .lean();
   if (!property) throw ApiError.notFound();
 
   const screen = target.screenId
@@ -230,6 +234,7 @@ export async function buildManifest(
         property.logoMediaId && media[property.logoMediaId.toHexString()]
           ? property.logoMediaId.toHexString()
           : null,
+      maintenancePinHash: opts.forDevice ? (property.settings?.maintenancePinHash ?? null) : null,
     },
     screen: {
       id: screen?._id.toHexString() ?? null,
@@ -241,6 +246,7 @@ export async function buildManifest(
         showClock: screen?.settings?.showClock ?? true,
         showWeather: screen?.settings?.showWeather ?? false,
         volume: screen?.settings?.volume ?? 0,
+        kioskEnabled: screen?.settings?.kioskEnabled ?? false,
       },
     },
     playlists,
@@ -287,6 +293,8 @@ export async function getScreenManifest(screen: {
       screenId: screen._id.toHexString(),
     },
     "published",
+    new Date(),
+    { forDevice: true },
   );
   const etag = manifestEtag(manifest);
   await ScreenManifest.updateOne(
