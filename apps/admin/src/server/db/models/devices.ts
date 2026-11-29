@@ -156,7 +156,8 @@ const appReleaseSchema = new Schema(
     versionName: { type: String, required: true, maxlength: 40 },
     versionCode: { type: Number, required: true, unique: true, min: 1 },
     runtimeVersion: { type: String, default: null },
-    url: { type: String, required: true },
+    /** Object key in the private APK bucket; downloads use short-lived signed URLs. */
+    storageKey: { type: String, required: true },
     sha256: { type: String, required: true },
     bytes: { type: Number, required: true },
     releaseNotes: { type: String, default: "", maxlength: 4000 },

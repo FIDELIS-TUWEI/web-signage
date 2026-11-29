@@ -1,0 +1,68 @@
+name: Player sideload release
+
+# Push a tag like `player-v1.2.0` (annotated: its message becomes the release notes)
+# → EAS builds the signed sideload APK → it is uploaded to the private bucket and
+# registered in the CMS → screens self-update (overnight, or at once if mandatory).
+on:
+  push:
+    tags: ["player-v*"]
+  workflow_dispatch:
+    inputs:
+      mandatory:
+        description: "Mandatory update (install at the next safe moment, not just overnight)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: player-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Player tests
+        run: pnpm --filter @pulse/player test
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build signed sideload APK on EAS
+        working-directory: apps/player
+        env:
+          EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+          EAS_OWNER: ${{ vars.EAS_OWNER }}
+        # Signing keystore lives in EAS credentials — never in this repo.
+        run: eas build --platform android --profile sideload --non-interactive --wait --json > ../../eas-build.json
+
+      - name: Release notes from the tag
+        id: notes
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            {
+              echo 'text<<EOF'
+              git tag -l --format='%(contents)' "${GITHUB_REF_NAME}"
+              echo 'EOF'
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload & register in the CMS
+        env:
+          CMS_URL: ${{ vars.CMS_URL }}
+          RELEASE_UPLOAD_TOKEN: ${{ secrets.RELEASE_UPLOAD_TOKEN }}
+          RELEASE_NOTES: ${{ steps.notes.outputs.text }}
+          MANDATORY: ${{ inputs.mandatory || 'false' }}
+        run: node scripts/ci/publish-release.mjs eas-build.json

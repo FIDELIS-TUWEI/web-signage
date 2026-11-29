@@ -19,6 +19,7 @@ import type { SyncStatus } from "../use-sync";
 import { createCommandProcessor } from "./commands";
 import { getDiagnostics, registerActions, updateDiagnostics } from "./controller";
 import { collectTelemetry, recordError } from "./telemetry";
+import { applyIfSafe, checkForUpdates } from "../update/updater";
 
 const HEARTBEAT_MS = 60_000;
 const kv = createMMKV({ id: "pulse-device" });
@@ -129,6 +130,16 @@ export function useDeviceServices(opts: {
     };
   }, [heartbeat]);
 
+  // Update checks: OTA every 30 min, APK every 6 h (each check covers both; APK is a no-op on Play builds).
+  useEffect(() => {
+    const first = setTimeout(() => void checkForUpdates(), 30_000);
+    const ota = setInterval(() => void checkForUpdates(), 30 * 60_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(ota);
+    };
+  }, []);
+
   // Kiosk follows the CMS setting (only effective when provisioned as device owner).
   const kioskWanted = manifest?.screen.settings.kioskEnabled ?? false;
   useEffect(() => {
@@ -203,5 +214,11 @@ export function useDeviceServices(opts: {
     });
   }, [manifest, status]);
 
-  return { processCommand };
+  /** Call at every slide boundary: applies a ready update if it's a safe moment. */
+  const onSlideBoundary = useCallback(() => {
+    const tz = latest.current.manifest?.property.timezone ?? "Africa/Nairobi";
+    void applyIfSafe(new Date(), tz);
+  }, []);
+
+  return { processCommand, onSlideBoundary };
 }

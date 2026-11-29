@@ -16,6 +16,7 @@ import {
   MonitorPlay,
   Moon,
   ScrollText,
+  Smartphone,
   Tv,
   Settings,
   Sun,
@@ -64,6 +65,7 @@ const NAV: NavItem[] = [
   { href: "/playlists", label: "Playlists", icon: ListVideo, permission: "content:read" },
   { href: "/screens", label: "Screens", icon: Tv, permission: "screen:read" },
   { href: "/preview", label: "Live preview", icon: Eye, permission: "preview:view" },
+  { href: "/devices/download", label: "Player app", icon: Smartphone, permission: "release:read" },
   { href: "/users", label: "Users", icon: Users, permission: "user:read" },
   { href: "/audit", label: "Audit log", icon: ScrollText, permission: "audit:read" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "zone:manage" },
@@ -192,7 +194,7 @@ export function CmsShell({ children }: { children: React.ReactNode }) {
         {Brand}
         <NavLinks />
         <div className="mt-auto flex items-center gap-2 px-3 text-xs text-sidebar-muted">
-          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 3 · player
+          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 6 · updates
         </div>
       </aside>
 

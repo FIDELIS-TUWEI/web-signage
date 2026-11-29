@@ -27,5 +27,10 @@
         <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
       </intent-filter>
     </receiver>
+
+    <!-- Result of a self-update install session (sideload builds). -->
+    <receiver
+      android:name="expo.modules.pulsekiosk.InstallResultReceiver"
+      android:exported="false" />
   </application>
 </manifest>

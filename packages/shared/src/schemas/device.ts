@@ -160,6 +160,8 @@ export const heartbeatTelemetrySchema = z.object({
     .nullish()
     .transform((v) => v ?? null),
   lastError: short(300),
+  /** e.g. "ota:downloaded", "apk:1.2.0 pending install" — shown in the CMS. */
+  updateStatus: short(120),
 });
 export type HeartbeatTelemetry = z.output<typeof heartbeatTelemetrySchema>;
 

@@ -5,58 +5,99 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  * (phones, tablets, signage boxes). All native changes live here as config
  * plugins so `expo prebuild --clean` always reproduces the android/ folder.
  *
- * Build variants (eas.json, Phase 6): development | sideload | production.
+ * Variants (APP_VARIANT, set per profile in eas.json):
+ *  - development: dev client, separate package id so it installs side by side
+ *  - sideload:    signed APK for Chrome install; self-update ENABLED
+ *                 (declares REQUEST_INSTALL_PACKAGES)
+ *  - production:  signed AAB for Google Play; self-update DISABLED and
+ *                 REQUEST_INSTALL_PACKAGES stripped (Play policy)
  */
+type Variant = "development" | "sideload" | "production";
+
 const PRODUCT_NAME = "Pulse Signage Player";
 const ANDROID_PACKAGE = "com.pulsedigitalsignage.player";
+/** Bump for every native release; OTA updates only reach builds with the same runtime fingerprint. */
+const VERSION = "1.0.0";
 
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...config,
-  name: PRODUCT_NAME,
-  slug: "pulse-signage-player",
-  scheme: "pulsesignage",
-  version: "0.1.0",
-  // Orientation is locked at runtime per screen (CMS setting); "default" allows both.
-  orientation: "default",
-  icon: "./assets/icon.png",
-  userInterfaceStyle: "dark",
-  backgroundColor: "#0F172A",
-  android: {
-    package: ANDROID_PACKAGE,
-    versionCode: 1,
-    // The device token must never leave the device via Android backup.
-    allowBackup: false,
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#0F172A" },
-    // Least privilege: nothing beyond networking and keeping the screen on.
-    permissions: [
-      "android.permission.INTERNET",
-      "android.permission.ACCESS_NETWORK_STATE",
-      "android.permission.WAKE_LOCK",
+export function buildConfig(
+  config: Partial<ExpoConfig>,
+  env: NodeJS.ProcessEnv = process.env,
+): ExpoConfig {
+  const variant = (env.APP_VARIANT ?? "sideload") as Variant;
+  if (!["development", "sideload", "production"].includes(variant)) {
+    throw new Error(`Unknown APP_VARIANT "${variant}"`);
+  }
+  const projectId = env.EAS_PROJECT_ID;
+  const selfUpdate = variant === "sideload";
+
+  return {
+    ...config,
+    name: variant === "development" ? `${PRODUCT_NAME} (dev)` : PRODUCT_NAME,
+    slug: "pulse-signage-player",
+    scheme: "pulsesignage",
+    version: VERSION,
+    owner: env.EAS_OWNER,
+    // Orientation is locked at runtime per screen (CMS setting); "default" allows both.
+    orientation: "default",
+    icon: "./assets/icon.png",
+    userInterfaceStyle: "dark",
+    backgroundColor: "#0F172A",
+    // OTA updates only reach binaries with the same native fingerprint.
+    runtimeVersion: { policy: "fingerprint" },
+    updates: projectId
+      ? {
+          url: `https://u.expo.dev/${projectId}`,
+          enabled: variant !== "development",
+          // Never block startup on the network; the player checks and applies updates itself at a safe moment.
+          checkAutomatically: "NEVER",
+          fallbackToCacheTimeout: 0,
+        }
+      : { enabled: false },
+    android: {
+      package: variant === "development" ? `${ANDROID_PACKAGE}.dev` : ANDROID_PACKAGE,
+      // The device token must never leave the device via Android backup.
+      allowBackup: false,
+      adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#0F172A" },
+      // Least privilege: networking, keeping the screen on — and installing our own updates (sideload only).
+      permissions: [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        ...(selfUpdate ? ["android.permission.REQUEST_INSTALL_PACKAGES"] : []),
+      ],
+      blockedPermissions: [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        ...(selfUpdate ? [] : ["android.permission.REQUEST_INSTALL_PACKAGES"]),
+      ],
+    },
+    plugins: [
+      ["@react-native-tvos/config-tv", { isTV: true, androidTVBanner: "./assets/tv-banner.png" }],
+      // 32- and 64-bit ARM only (signage SoCs); no x86 bloat in the APK.
+      ["expo-build-properties", { android: { buildArchs: ["armeabi-v7a", "arm64-v8a"] } }],
+      "expo-router",
+      [
+        "expo-splash-screen",
+        { image: "./assets/splash.png", imageWidth: 240, backgroundColor: "#0F172A" },
+      ],
+      "expo-secure-store",
+      "expo-video",
+      ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
+      // HOME launcher + lock-task kiosk (see plugins/ and modules/pulse-kiosk).
+      "./plugins/with-signage-launcher.js",
     ],
-    blockedPermissions: [
-      "android.permission.RECORD_AUDIO",
-      "android.permission.CAMERA",
-      "android.permission.READ_EXTERNAL_STORAGE",
-      "android.permission.WRITE_EXTERNAL_STORAGE",
-      "android.permission.SYSTEM_ALERT_WINDOW",
-      "android.permission.VIBRATE",
-    ],
-  },
-  plugins: [
-    ["@react-native-tvos/config-tv", { isTV: true, androidTVBanner: "./assets/tv-banner.png" }],
-    "expo-router",
-    [
-      "expo-splash-screen",
-      { image: "./assets/splash.png", imageWidth: 240, backgroundColor: "#0F172A" },
-    ],
-    "expo-secure-store",
-    "expo-video",
-    ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
-    // HOME launcher + lock-task kiosk (see plugins/ and modules/pulse-kiosk).
-    "./plugins/with-signage-launcher.js",
-  ],
-  extra: {
-    // Baked at build time; see .env.example.
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3000",
-  },
-});
+    extra: {
+      // Baked at build time (EAS environment variable); see .env.example.
+      apiUrl: env.EXPO_PUBLIC_API_URL ?? "http://10.0.2.2:3000",
+      variant,
+      selfUpdate,
+      ...(projectId ? { eas: { projectId } } : {}),
+    },
+  };
+}
+
+export default ({ config }: ConfigContext): ExpoConfig => buildConfig(config);

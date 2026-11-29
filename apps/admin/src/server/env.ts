@@ -27,6 +27,19 @@ const envSchema = z.object({
     .string()
     .regex(/^[\w-]+\.[\w-]+:[\w/+=-]+$/, "Expected an Ably key like appId.keyId:secret")
     .optional(),
+  /** S3-compatible storage for player APKs (AWS S3, Lightsail Object Storage, Cloudflare R2…). */
+  S3_BUCKET: z.string().min(3).optional(),
+  S3_REGION: z.string().min(2).default("us-east-1"),
+  /** Custom endpoint for non-AWS providers (R2, MinIO). Leave empty for AWS S3 / Lightsail buckets. */
+  S3_ENDPOINT: z.url().optional(),
+  S3_ACCESS_KEY_ID: z.string().min(8).optional(),
+  S3_SECRET_ACCESS_KEY: z.string().min(16).optional(),
+  S3_FORCE_PATH_STYLE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  /** Bearer token CI uses to upload/register APK releases (>= 32 chars). */
+  RELEASE_UPLOAD_TOKEN: z.string().min(32).optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** Number of reverse proxies in front of the app (Vercel/nginx) for client-IP extraction. */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),

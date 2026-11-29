@@ -163,6 +163,16 @@ export function ScreenHealth({ screen }: { screen: ScreenDTO }) {
     ],
     ["Realtime", t.realtime ?? "—"],
     [
+      "Updates",
+      [
+        t.channel ? `OTA ${t.channel}` : null,
+        t.otaUpdateId ? t.otaUpdateId.slice(0, 8) : "embedded",
+        t.updateStatus,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    ],
+    [
       "Kiosk",
       t.kioskActive ? "On" : t.deviceOwner ? "Off (device owner)" : "Off (not provisioned)",
     ],

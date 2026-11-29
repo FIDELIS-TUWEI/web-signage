@@ -1,3 +1,4 @@
+import type { LatestReleaseDTO } from "@pulse/shared";
 import type {
   Manifest,
   PairStartDTO,
@@ -91,3 +92,6 @@ export const ackCommand = (
 ) => client.post<void>(`/api/player/commands/${encodeURIComponent(id)}/ack`, body);
 
 export const unpairSelf = () => client.post<void>("/api/player/unpair");
+
+export const getLatestRelease = (versionCode: number) =>
+  client.get<LatestReleaseDTO>("/api/app/latest", { versionCode });

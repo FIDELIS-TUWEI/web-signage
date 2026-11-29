@@ -45,7 +45,16 @@ export default function PlayScreen() {
     (seconds: number) => setIdentifyUntil(Date.now() + seconds * 1000),
     [],
   );
-  const { processCommand } = useDeviceServices({ manifest, status, refresh, identify });
+  const { processCommand, onSlideBoundary } = useDeviceServices({
+    manifest,
+    status,
+    refresh,
+    identify,
+  });
+  // Updates restart the player, so they only ever apply between slides.
+  useEffect(() => {
+    if (rotation.epoch > 0) onSlideBoundary();
+  }, [rotation.epoch, onSlideBoundary]);
   useEffect(() => {
     commandRef.current = (c) => void processCommand(c);
   }, [processCommand]);

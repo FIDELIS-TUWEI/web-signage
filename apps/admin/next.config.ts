@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV !== "production";
 
+/** Browser → bucket uploads (manual APK upload): AWS S3 / Lightsail, R2, or a custom endpoint. */
+const storageOrigins = [
+  "https://*.amazonaws.com",
+  "https://*.r2.cloudflarestorage.com",
+  ...(process.env.S3_ENDPOINT ? [new URL(process.env.S3_ENDPOINT).origin] : []),
+].join(" ");
+
 /**
  * Baseline CSP. 'unsafe-inline' for scripts is required by Next's inline
  * bootstrap unless nonces are used; Phase 7 hardening moves to nonce-based CSP.
@@ -13,7 +20,7 @@ const csp = [
   "img-src 'self' data: blob: https://res.cloudinary.com",
   "media-src 'self' blob: https://res.cloudinary.com",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.ably.io wss://*.ably.io https://*.ably.net wss://*.ably.net https://*.ably-realtime.com wss://*.ably-realtime.com https://api.cloudinary.com",
+  `connect-src 'self' https://*.ably.io wss://*.ably.io https://*.ably.net wss://*.ably.net https://*.ably-realtime.com wss://*.ably-realtime.com https://api.cloudinary.com ${storageOrigins}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -51,7 +58,13 @@ const nextConfig: NextConfig = {
       ".json",
     ],
   },
-  serverExternalPackages: ["mongoose", "bcryptjs", "ably"],
+  serverExternalPackages: [
+    "mongoose",
+    "bcryptjs",
+    "ably",
+    "@aws-sdk/client-s3",
+    "@aws-sdk/s3-request-presigner",
+  ],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

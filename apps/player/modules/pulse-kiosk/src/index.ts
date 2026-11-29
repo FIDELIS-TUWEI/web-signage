@@ -17,6 +17,10 @@ interface PulseKioskNative {
   getMemoryInfo(): MemoryInfo;
   getDeviceUptimeSec(): number;
   restartApp(): Promise<void>;
+  canSelfUpdate(): boolean;
+  sha256File(uri: string): Promise<string>;
+  installApk(uri: string): Promise<number>;
+  getLastInstallStatus(): string | null;
 }
 
 /** null in Jest / Expo Go / non-Android builds — every caller must degrade gracefully. */
@@ -35,3 +39,13 @@ export const getDeviceUptimeSec = (): number | null => native?.getDeviceUptimeSe
 export const restartApp = async (): Promise<void> => {
   if (native) await native.restartApp();
 };
+
+/** Sideload builds only (declares REQUEST_INSTALL_PACKAGES); always false on Play builds. */
+export const canSelfUpdate = (): boolean => native?.canSelfUpdate() ?? false;
+export const sha256File = async (uri: string): Promise<string | null> =>
+  native ? native.sha256File(uri) : null;
+export const installApk = async (uri: string): Promise<number> => {
+  if (!native) throw new Error("Native installer unavailable");
+  return native.installApk(uri);
+};
+export const getLastInstallStatus = (): string | null => native?.getLastInstallStatus() ?? null;

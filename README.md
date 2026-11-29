@@ -146,6 +146,20 @@ sequenceDiagram
 - **Maintenance menu:** ↑↑↓↓←→←→ on the remote, or 5 taps top-left. It is unlocked by the property PIN, which is
   verified offline against a salted hash that is only ever sent to paired devices.
 
+## Updates & releases (Phase 6)
+
+- **OTA (EAS Update)** on channels `preview` / `production`, gated by native fingerprint. Screens check every 30 min
+  and apply between slides overnight (01:00–05:00 property time), or immediately via the **Check update** command.
+- **Sideload self-update:** the `sideload` APK checks `/api/app/latest` every 6 h and verifies the download's
+  SHA-256 natively. It installs through `PackageInstaller`: silently on device-owner screens, otherwise only when
+  asked (so an unattended lobby screen never gets stuck behind an install prompt). The Play `production` AAB has no
+  install permission and no self-update.
+- **Download page** (**CMS → Player app**, IT Manager+): release notes, checksums, 30-minute signed QR links for
+  installing on a screen, mandatory/withdraw controls, and manual upload. APKs live in a **private** S3-compatible
+  bucket (AWS S3, Lightsail, R2) behind presigned URLs.
+- **CI:** pushing a `player-vX.Y.Z` tag builds the signed APK on EAS, uploads it and registers it. The **Player OTA
+  update** workflow publishes JS updates. Setup and runbook: [docs/releases-and-updates.md](docs/releases-and-updates.md).
+
 ## Roles
 
 | Capability                                                | Super Admin |           IT Manager            | Content Editor | Viewer |

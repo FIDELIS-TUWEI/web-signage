@@ -3,6 +3,7 @@ import * as Network from "expo-network";
 import { getDeviceUptimeSec, getMemoryInfo, isDeviceOwner, isKioskActive } from "pulse-kiosk";
 import { loadIndex } from "../cache/store";
 import { collectDeviceInfo } from "../device-info";
+import { updateStatus } from "../update/updater";
 
 const startedAt = Date.now();
 const MB = 1024 * 1024;
@@ -45,6 +46,7 @@ export async function collectTelemetry(extra: { realtime: string; lastSyncAt: nu
       realtime: extra.realtime,
       lastSyncAt: extra.lastSyncAt ? new Date(extra.lastSyncAt).toISOString() : null,
       lastError,
+      updateStatus: updateStatus(),
     },
   };
 }

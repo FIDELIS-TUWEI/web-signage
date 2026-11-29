@@ -99,6 +99,27 @@ class PulseKioskModule : Module() {
       SystemClock.elapsedRealtime() / 1000.0
     }
 
+    // ── Sideload self-update (no-ops in Play builds: canSelfUpdate() is false there) ──
+
+    Function("canSelfUpdate") {
+      ApkInstaller.canSelfUpdate(context)
+    }
+
+    AsyncFunction("sha256File") { uri: String ->
+      ApkInstaller.sha256(uri)
+    }
+
+    AsyncFunction("installApk") { uri: String ->
+      if (!ApkInstaller.canSelfUpdate(context)) {
+        throw IllegalStateException("Self-update is disabled in this build")
+      }
+      ApkInstaller.install(context, uri)
+    }
+
+    Function("getLastInstallStatus") {
+      ApkInstaller.lastStatus(context)
+    }
+
     /** Remote "reload app". */
     AsyncFunction("restartApp") {
       Restarter.restartNow(context)
