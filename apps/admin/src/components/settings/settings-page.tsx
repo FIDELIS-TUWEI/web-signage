@@ -1,6 +1,6 @@
 "use client";
 
-import { type VenueDTO, ZONE_KINDS, type ZoneDTO, type ZoneKind } from "@signage/shared";
+import { type VenueDTO, ZONE_KINDS, type ZoneDTO, type ZoneKind } from "@pulse/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";

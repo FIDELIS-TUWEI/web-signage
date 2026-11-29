@@ -1,5 +1,5 @@
 import "server-only";
-import { AUTH_LIMITS } from "@signage/shared";
+import { AUTH_LIMITS } from "@pulse/shared";
 import { randomToken, sha256 } from "../crypto";
 import { AuthToken } from "../db/models";
 import { env } from "../env";

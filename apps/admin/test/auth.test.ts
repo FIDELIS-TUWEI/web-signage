@@ -1,4 +1,4 @@
-import { AUTH_LIMITS } from "@signage/shared";
+import { AUTH_LIMITS } from "@pulse/shared";
 import { generate, generateSecret } from "otplib";
 import { describe, expect, it } from "vitest";
 import { authenticate, LoginError } from "@/server/auth/login";

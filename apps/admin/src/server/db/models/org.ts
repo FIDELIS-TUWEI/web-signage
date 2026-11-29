@@ -1,4 +1,4 @@
-import { DEFAULT_TIMEZONE, THEME_KEYS, ZONE_KINDS } from "@signage/shared";
+import { DEFAULT_TIMEZONE, THEME_KEYS, ZONE_KINDS } from "@pulse/shared";
 import { type InferSchemaType, Schema, type Types } from "mongoose";
 import { baseOptions, defineModel } from "./_define";
 

@@ -6,7 +6,7 @@
  *
  * Content samples (events, promos, forex, playlists) are added in Phase 2.
  */
-import type { Role, ZoneKind } from "@signage/shared";
+import type { Role, ZoneKind } from "@pulse/shared";
 import type mongoose from "mongoose";
 import { hashPassword } from "@/server/auth/password";
 import { connectDb, disconnectDb } from "@/server/db/connect";

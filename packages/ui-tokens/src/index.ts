@@ -1,9 +1,11 @@
 /**
- * Brand themes shared by the admin CMS (previews) and the player (screens).
+ * Per-property screen themes shared by the CMS (previews) and the player.
+ * These are tenant brand presets — the product itself is Pulse Digital
+ * Signage Solutions and uses the "neutral" theme for its own UI.
  *
- * PLACEHOLDER VALUES: replace colours and font families with the official
- * IHG/voco brand-portal assets and the Argyle Grand Hotel brand kit. Font
- * files are bundled by each app; here we only name the families.
+ * PLACEHOLDER VALUES: replace colours and font families with each property's
+ * official brand kit. Font files are bundled by each app; here we only name
+ * the families.
  */
 export interface BrandTheme {
   key: "voco" | "argyle" | "neutral";
@@ -73,7 +75,7 @@ export const themes = {
   },
   neutral: {
     key: "neutral",
-    displayName: "Neutral",
+    displayName: "Pulse (default)",
     colors: {
       background: "#0F172A",
       surface: "#1E293B",

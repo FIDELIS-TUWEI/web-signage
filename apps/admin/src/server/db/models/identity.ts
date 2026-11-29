@@ -1,4 +1,4 @@
-import { ROLES, USER_STATUSES } from "@signage/shared";
+import { ROLES, USER_STATUSES } from "@pulse/shared";
 import { type InferSchemaType, Schema, type Types } from "mongoose";
 import { baseOptions, defineModel } from "./_define";
 

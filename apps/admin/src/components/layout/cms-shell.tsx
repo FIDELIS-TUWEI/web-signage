@@ -1,6 +1,6 @@
 "use client";
 
-import { type Permission, ROLE_LABELS } from "@signage/shared";
+import { type Permission, PRODUCT, ROLE_LABELS } from "@pulse/shared";
 import {
   Building2,
   LayoutDashboard,
@@ -168,7 +168,7 @@ export function CmsShell({ children }: { children: React.ReactNode }) {
       href="/"
       className="flex items-center gap-2 px-3 text-base font-semibold text-sidebar-foreground"
     >
-      <MonitorPlay className="h-5 w-5 text-primary" aria-hidden /> Signage CMS
+      <MonitorPlay className="h-5 w-5 text-primary" aria-hidden /> {PRODUCT.shortName}
     </Link>
   );
 

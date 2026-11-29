@@ -10,7 +10,7 @@ import type {
   VenueDTO,
   ZoneDTO,
   ZoneKind,
-} from "@signage/shared";
+} from "@pulse/shared";
 import type { Types } from "mongoose";
 
 type Id = Types.ObjectId | string;

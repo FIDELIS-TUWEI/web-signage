@@ -1,4 +1,4 @@
-import { oneTimeTokenSchema } from "@signage/shared";
+import { oneTimeTokenSchema } from "@pulse/shared";
 import type { Metadata } from "next";
 import { peekOneTimeLink } from "@/server/auth/one-time-links";
 import { connectDb } from "@/server/db/connect";

@@ -1,4 +1,4 @@
-import type { Role } from "@signage/shared";
+import type { Role } from "@pulse/shared";
 
 export interface AuthUser {
   id: string;

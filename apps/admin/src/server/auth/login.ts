@@ -1,5 +1,5 @@
 import "server-only";
-import { AUTH_LIMITS, loginSchema } from "@signage/shared";
+import { AUTH_LIMITS, loginSchema } from "@pulse/shared";
 import { recordAudit, SYSTEM_ACTOR } from "../audit/audit";
 import { pseudonymize } from "../crypto";
 import { User } from "../db/models";

@@ -1,3 +1,17 @@
+/**
+ * Product identity. The platform is white-label: hotel names (e.g. the
+ * properties it serves) are tenant data and must never appear here.
+ */
+export const PRODUCT = {
+  name: "Pulse Digital Signage Solutions",
+  shortName: "Pulse Signage",
+  /** Android applicationId / Play Store package. Cannot change once published on Google Play. */
+  androidPackage: "com.pulsedigitalsignage.player",
+  /** Deep-link scheme for the player app (pairing QR codes). */
+  scheme: "pulsesignage",
+  playerName: "Pulse Signage Player",
+} as const;
+
 export const DEFAULT_TIMEZONE = "Africa/Nairobi";
 
 export const ROLES = ["super_admin", "it_manager", "content_editor", "viewer"] as const;

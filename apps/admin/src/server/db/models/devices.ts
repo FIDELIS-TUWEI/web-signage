@@ -1,4 +1,4 @@
-import { ORIENTATIONS, SCREEN_COMMANDS } from "@signage/shared";
+import { ORIENTATIONS, SCREEN_COMMANDS } from "@pulse/shared";
 import { type InferSchemaType, Schema, type Types } from "mongoose";
 import { baseOptions, defineModel } from "./_define";
 

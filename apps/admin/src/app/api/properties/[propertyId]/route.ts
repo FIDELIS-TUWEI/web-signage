@@ -1,4 +1,4 @@
-import { updatePropertySchema } from "@signage/shared";
+import { updatePropertySchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { json, route } from "@/server/http/route";
 import { getProperty, updateProperty } from "@/server/services/properties";

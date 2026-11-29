@@ -1,6 +1,6 @@
 "use client";
 
-import type { AuditLogDTO, Paginated } from "@signage/shared";
+import type { AuditLogDTO, Paginated } from "@pulse/shared";
 import { useQuery } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { PageHeader } from "@/components/page-header";

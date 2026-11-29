@@ -1,4 +1,4 @@
-import { objectId, updateUserSchema } from "@signage/shared";
+import { objectId, updateUserSchema } from "@pulse/shared";
 import { parseJson, parseParam } from "@/server/http/request";
 import { json, noContent, route } from "@/server/http/route";
 import { eraseUser, getUser, updateUser } from "@/server/services/users";

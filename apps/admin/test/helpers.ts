@@ -1,4 +1,4 @@
-import type { Role } from "@signage/shared";
+import type { Role } from "@pulse/shared";
 import { NextRequest } from "next/server";
 import { hashPassword } from "@/server/auth/password";
 import { createSession } from "@/server/auth/sessions";

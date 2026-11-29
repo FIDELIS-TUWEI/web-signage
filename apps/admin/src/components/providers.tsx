@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiClientError } from "@signage/shared/api-client";
+import { ApiClientError } from "@pulse/shared/api-client";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { useState } from "react";

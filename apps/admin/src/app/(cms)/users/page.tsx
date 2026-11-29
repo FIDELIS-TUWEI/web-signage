@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { can } from "@signage/shared";
+import { can } from "@pulse/shared";
 import { UsersPage } from "@/components/users/users-page";
 import { getAuthContext } from "@/server/auth/current-user";
 

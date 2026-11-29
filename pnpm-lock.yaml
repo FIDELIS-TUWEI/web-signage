@@ -23,10 +23,10 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.9
         version: 7.0.9(@standard-schema/spec@1.1.0)(react-hook-form@7.92.0(@types/react@19.3.3)(react@19.3.1))(zod@4.6.7)
-      '@signage/shared':
+      '@pulse/shared':
         specifier: workspace:*
         version: link:../../packages/shared
-      '@signage/ui-tokens':
+      '@pulse/ui-tokens':
         specifier: workspace:*
         version: link:../../packages/ui-tokens
       '@tanstack/react-query':
@@ -90,10 +90,10 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@signage/eslint-config':
+      '@pulse/eslint-config':
         specifier: workspace:*
         version: link:../../tooling/eslint
-      '@signage/tsconfig':
+      '@pulse/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@tailwindcss/postcss':
@@ -139,10 +139,10 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@signage/eslint-config':
+      '@pulse/eslint-config':
         specifier: workspace:*
         version: link:../../tooling/eslint
-      '@signage/tsconfig':
+      '@pulse/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       eslint:
@@ -157,10 +157,10 @@ importers:
 
   packages/ui-tokens:
     devDependencies:
-      '@signage/eslint-config':
+      '@pulse/eslint-config':
         specifier: workspace:*
         version: link:../../tooling/eslint
-      '@signage/tsconfig':
+      '@pulse/tsconfig':
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       eslint:

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, inject, vi } from "vitest";
 Object.assign(process.env, {
   NODE_ENV: "test",
   MONGODB_URI: inject("mongoUri"),
-  MONGODB_DB: `signage_test_${process.pid}`,
+  MONGODB_DB: `pulse_test_${process.pid}`,
   AUTH_SECRET: randomBytes(48).toString("base64"),
   AUTH_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
   APP_URL: "http://localhost:3000",

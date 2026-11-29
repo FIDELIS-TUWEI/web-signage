@@ -1,5 +1,5 @@
 import "server-only";
-import { objectId, type Permission } from "@signage/shared";
+import { objectId, type Permission } from "@pulse/shared";
 import { randomUUID } from "node:crypto";
 import { type NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";

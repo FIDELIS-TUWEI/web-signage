@@ -1,7 +1,7 @@
 "use client";
 
-import { AUTH_LIMITS } from "@signage/shared";
-import { ApiClientError } from "@signage/shared/api-client";
+import { AUTH_LIMITS } from "@pulse/shared";
+import { ApiClientError } from "@pulse/shared/api-client";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";

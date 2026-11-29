@@ -1,10 +1,12 @@
+import { PRODUCT } from "@pulse/shared";
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Signage CMS", template: "%s · Signage CMS" },
-  description: "Digital signage management for voco Nairobi Airport Suites and Argyle Grand Hotel",
+  title: { default: PRODUCT.shortName, template: `%s · ${PRODUCT.shortName}` },
+  description: `${PRODUCT.name} — content management`,
+  applicationName: PRODUCT.name,
   robots: { index: false, follow: false },
 };
 

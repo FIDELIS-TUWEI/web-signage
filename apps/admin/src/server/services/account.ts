@@ -1,5 +1,5 @@
 import "server-only";
-import type { ChangePasswordInput } from "@signage/shared";
+import type { ChangePasswordInput } from "@pulse/shared";
 import { hashPassword, verifyPassword } from "../auth/password";
 import { revokeAllSessions } from "../auth/sessions";
 import { beginTotpSetup, checkTotp, confirmTotpSetup, disableTotp } from "../auth/totp";

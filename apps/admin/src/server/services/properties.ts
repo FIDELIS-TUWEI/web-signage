@@ -1,5 +1,5 @@
 import "server-only";
-import type { CreatePropertyInput, CreateZoneInput, UpdatePropertyInput } from "@signage/shared";
+import type { CreatePropertyInput, CreateZoneInput, UpdatePropertyInput } from "@pulse/shared";
 import { Types } from "mongoose";
 import { Media, Playlist, Property, Screen, SignageEvent, Venue, Zone } from "../db/models";
 import { toPropertyDTO, toVenueDTO, toZoneDTO } from "../dto";

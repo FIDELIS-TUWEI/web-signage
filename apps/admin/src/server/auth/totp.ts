@@ -1,11 +1,12 @@
 import "server-only";
+import { PRODUCT } from "@pulse/shared";
 import { generateSecret, generateURI, verify } from "otplib";
 import QRCode from "qrcode";
 import { decryptSecret, encryptSecret } from "../crypto";
 import { User } from "../db/models";
 import { ApiError } from "../http/errors";
 
-const ISSUER = "Hotel Signage CMS";
+const ISSUER = PRODUCT.name;
 /** Accept one 30s step of clock drift either side. */
 const TOLERANCE_SEC = 30;
 

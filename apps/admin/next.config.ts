@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
   reactStrictMode: true,
-  transpilePackages: ["@signage/shared", "@signage/ui-tokens"],
+  transpilePackages: ["@pulse/shared", "@pulse/ui-tokens"],
   serverExternalPackages: ["mongoose", "bcryptjs"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

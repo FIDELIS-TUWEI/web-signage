@@ -8,7 +8,7 @@ const base64Key32 = z
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
-  MONGODB_DB: z.string().min(1).default("signage"),
+  MONGODB_DB: z.string().min(1).default("pulse"),
   /** Auth.js cookie/JWT encryption secret. */
   AUTH_SECRET: z.string().min(32, "AUTH_SECRET must be at least 32 characters"),
   /** AES-256-GCM key for secrets at rest (TOTP seeds). */

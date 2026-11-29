@@ -1,4 +1,4 @@
-import { createZoneSchema } from "@signage/shared";
+import { createZoneSchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { json, route } from "@/server/http/route";
 import { createZone, listZones } from "@/server/services/properties";

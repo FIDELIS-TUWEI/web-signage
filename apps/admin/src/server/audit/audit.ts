@@ -1,5 +1,5 @@
 import "server-only";
-import type { AuditActorType } from "@signage/shared";
+import type { AuditActorType } from "@pulse/shared";
 import { Types } from "mongoose";
 import { pseudonymize } from "../crypto";
 import { AuditLog } from "../db/models";

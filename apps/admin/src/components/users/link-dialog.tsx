@@ -1,6 +1,6 @@
 "use client";
 
-import type { OneTimeLinkDTO } from "@signage/shared";
+import type { OneTimeLinkDTO } from "@pulse/shared";
 import { format } from "date-fns";
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";

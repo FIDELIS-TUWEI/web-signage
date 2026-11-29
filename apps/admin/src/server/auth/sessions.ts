@@ -1,5 +1,5 @@
 import "server-only";
-import { AUTH_LIMITS, type Role } from "@signage/shared";
+import { AUTH_LIMITS, type Role } from "@pulse/shared";
 import type { Types } from "mongoose";
 import { pseudonymize, randomToken, sha256 } from "../crypto";
 import { Session, User } from "../db/models";

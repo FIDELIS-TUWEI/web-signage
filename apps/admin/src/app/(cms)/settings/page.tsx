@@ -1,4 +1,4 @@
-import { can } from "@signage/shared";
+import { can } from "@pulse/shared";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SettingsPage } from "@/components/settings/settings-page";

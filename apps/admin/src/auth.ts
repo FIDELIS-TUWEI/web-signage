@@ -1,4 +1,4 @@
-import { AUTH_LIMITS } from "@signage/shared";
+import { AUTH_LIMITS } from "@pulse/shared";
 import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { connectDb } from "@/server/db/connect";

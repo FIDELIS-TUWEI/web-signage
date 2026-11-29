@@ -1,4 +1,4 @@
-import { totpDisableSchema } from "@signage/shared";
+import { totpDisableSchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { json, noContent, route } from "@/server/http/route";
 import { startTotp, turnOffTotp } from "@/server/services/account";

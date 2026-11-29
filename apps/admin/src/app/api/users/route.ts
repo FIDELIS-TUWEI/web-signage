@@ -1,4 +1,4 @@
-import { inviteUserSchema, userListQuery } from "@signage/shared";
+import { inviteUserSchema, userListQuery } from "@pulse/shared";
 import { parseJson, parseQuery } from "@/server/http/request";
 import { json, route } from "@/server/http/route";
 import { inviteUser, listUsers } from "@/server/services/users";

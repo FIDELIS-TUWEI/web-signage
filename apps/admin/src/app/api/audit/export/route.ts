@@ -1,4 +1,4 @@
-import { auditQuerySchema } from "@signage/shared";
+import { auditQuerySchema } from "@pulse/shared";
 import { parseQuery } from "@/server/http/request";
 import { route } from "@/server/http/route";
 import { exportAuditCsv } from "@/server/services/audit-query";

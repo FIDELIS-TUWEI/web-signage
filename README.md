@@ -1,7 +1,8 @@
-# Cloud Digital Signage Platform
+# Pulse Digital Signage Solutions
 
-Digital signage for **voco Nairobi Airport Suites** and **Argyle Grand Hotel**: an admin CMS + API (Next.js),
-an Android player (Expo, from Phase 3) and MongoDB Atlas, with realtime updates over Ably (from Phase 4).
+Cloud digital signage for hotels: an admin CMS + API (Next.js), the **Pulse Signage Player** Android app
+(Expo, from Phase 3, package `com.pulsedigitalsignage.player`) and MongoDB Atlas, with realtime updates over Ably
+(from Phase 4). Each property (hotel) has its own content, screens and theme.
 
 > The previous Express backend lives in [`legacy/`](legacy/) for reference until cutover. It is not part of the build.
 

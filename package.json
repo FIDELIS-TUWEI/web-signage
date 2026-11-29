@@ -1,7 +1,7 @@
 {
-  "name": "web-signage",
+  "name": "pulse-digital-signage",
   "private": true,
-  "description": "Cloud digital signage platform for voco Nairobi Airport Suites and Argyle Grand Hotel",
+  "description": "Pulse Digital Signage Solutions — cloud digital signage platform",
   "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=22.12.0"
@@ -14,7 +14,7 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "seed": "pnpm --filter @signage/admin seed"
+    "seed": "pnpm --filter @pulse/admin seed"
   },
   "devDependencies": {
     "prettier": "^3.10.1",

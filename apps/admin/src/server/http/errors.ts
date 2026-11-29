@@ -1,4 +1,4 @@
-import type { ApiErrorBody } from "@signage/shared";
+import type { ApiErrorBody } from "@pulse/shared";
 import { NextResponse } from "next/server";
 import { type ZodError } from "zod";
 

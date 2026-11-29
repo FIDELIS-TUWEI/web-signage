@@ -1,6 +1,6 @@
 "use client";
 
-import type { AuditLogDTO, Paginated } from "@signage/shared";
+import type { AuditLogDTO, Paginated } from "@pulse/shared";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";

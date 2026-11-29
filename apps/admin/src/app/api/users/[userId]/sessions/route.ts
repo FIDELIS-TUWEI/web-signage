@@ -1,4 +1,4 @@
-import { objectId } from "@signage/shared";
+import { objectId } from "@pulse/shared";
 import { parseParam } from "@/server/http/request";
 import { noContent, route } from "@/server/http/route";
 import { revokeUserSessions } from "@/server/services/users";

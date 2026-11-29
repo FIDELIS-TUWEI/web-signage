@@ -8,7 +8,7 @@ import {
   ROLE_LABELS,
   type Role,
   type UserDTO,
-} from "@signage/shared";
+} from "@pulse/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";

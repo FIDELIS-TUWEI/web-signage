@@ -1,4 +1,4 @@
-import { objectId, updateVenueSchema } from "@signage/shared";
+import { objectId, updateVenueSchema } from "@pulse/shared";
 import { parseJson, parseParam } from "@/server/http/request";
 import { json, noContent, route } from "@/server/http/route";
 import { deleteVenue, updateVenue } from "@/server/services/properties";

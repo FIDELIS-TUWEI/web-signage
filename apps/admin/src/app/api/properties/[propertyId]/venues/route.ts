@@ -1,4 +1,4 @@
-import { createVenueSchema } from "@signage/shared";
+import { createVenueSchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { json, route } from "@/server/http/route";
 import { createVenue, listVenues } from "@/server/services/properties";

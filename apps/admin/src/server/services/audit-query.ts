@@ -4,7 +4,7 @@ import {
   hasGlobalPropertyAccess,
   type Paginated,
   type AuditLogDTO,
-} from "@signage/shared";
+} from "@pulse/shared";
 import { Types } from "mongoose";
 import type { AuthUser } from "../auth/types";
 import { AuditLog } from "../db/models";

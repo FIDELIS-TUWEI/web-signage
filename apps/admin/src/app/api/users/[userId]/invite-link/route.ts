@@ -1,4 +1,4 @@
-import { objectId } from "@signage/shared";
+import { objectId } from "@pulse/shared";
 import { parseParam } from "@/server/http/request";
 import { json, route } from "@/server/http/route";
 import { issueUserLink } from "@/server/services/users";

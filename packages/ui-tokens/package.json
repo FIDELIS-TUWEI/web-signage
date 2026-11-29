@@ -1,5 +1,5 @@
 {
-  "name": "@signage/ui-tokens",
+  "name": "@pulse/ui-tokens",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,8 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@signage/eslint-config": "workspace:*",
-    "@signage/tsconfig": "workspace:*",
+    "@pulse/eslint-config": "workspace:*",
+    "@pulse/tsconfig": "workspace:*",
     "eslint": "^10.16.0",
     "typescript": "~6.0.3"
   }

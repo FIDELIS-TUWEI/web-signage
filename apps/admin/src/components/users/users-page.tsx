@@ -1,6 +1,6 @@
 "use client";
 
-import { canManageRole, type OneTimeLinkDTO, ROLE_LABELS, type UserDTO } from "@signage/shared";
+import { canManageRole, type OneTimeLinkDTO, ROLE_LABELS, type UserDTO } from "@pulse/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
 import { MoreHorizontal, Plus, ShieldCheck } from "lucide-react";

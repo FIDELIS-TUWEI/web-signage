@@ -1,4 +1,4 @@
-import { acceptInviteSchema } from "@signage/shared";
+import { acceptInviteSchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { json, publicRoute } from "@/server/http/route";
 import { enforceRateLimit, RATE_LIMITS } from "@/server/rate-limit";

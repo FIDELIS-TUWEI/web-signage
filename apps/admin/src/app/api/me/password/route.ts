@@ -1,4 +1,4 @@
-import { changePasswordSchema } from "@signage/shared";
+import { changePasswordSchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { noContent, route } from "@/server/http/route";
 import { changePassword } from "@/server/services/account";

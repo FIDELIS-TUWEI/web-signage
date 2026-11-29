@@ -7,7 +7,7 @@ import {
   type Role,
   type UpdateUserInput,
   type UserDTO,
-} from "@signage/shared";
+} from "@pulse/shared";
 import { Types } from "mongoose";
 import { recordAudit } from "../audit/audit";
 import { consumeOneTimeLink, issueOneTimeLink } from "../auth/one-time-links";

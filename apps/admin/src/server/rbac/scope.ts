@@ -1,5 +1,5 @@
 import "server-only";
-import { can, hasGlobalPropertyAccess, type Permission } from "@signage/shared";
+import { can, hasGlobalPropertyAccess, type Permission } from "@pulse/shared";
 import { Types } from "mongoose";
 import type { AuthUser } from "../auth/types";
 import { ApiError } from "../http/errors";

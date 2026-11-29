@@ -1,4 +1,4 @@
-import { totpVerifySchema } from "@signage/shared";
+import { totpVerifySchema } from "@pulse/shared";
 import { parseJson } from "@/server/http/request";
 import { noContent, route } from "@/server/http/route";
 import { confirmTotp } from "@/server/services/account";

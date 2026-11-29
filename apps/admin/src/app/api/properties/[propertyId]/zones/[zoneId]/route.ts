@@ -1,4 +1,4 @@
-import { objectId, updateZoneSchema } from "@signage/shared";
+import { objectId, updateZoneSchema } from "@pulse/shared";
 import { parseJson, parseParam } from "@/server/http/request";
 import { json, noContent, route } from "@/server/http/route";
 import { deleteZone, updateZone } from "@/server/services/properties";

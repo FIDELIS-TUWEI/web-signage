@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { changePasswordSchema, ROLE_LABELS } from "@signage/shared";
+import { changePasswordSchema, ROLE_LABELS } from "@pulse/shared";
 import { useMutation } from "@tanstack/react-query";
 import { Loader2, ShieldCheck } from "lucide-react";
 import { useRouter } from "next/navigation";

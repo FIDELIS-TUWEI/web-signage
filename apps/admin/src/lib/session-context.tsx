@@ -1,6 +1,6 @@
 "use client";
 
-import { can as canRole, type Permission, type PropertyDTO, type Role } from "@signage/shared";
+import { can as canRole, type Permission, type PropertyDTO, type Role } from "@pulse/shared";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo } from "react";
 import { PROPERTY_COOKIE } from "./constants";

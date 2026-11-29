@@ -1,4 +1,4 @@
-import { FOREX_CURRENCIES, OUTLETS, PUBLISH_STATUSES, SLIDE_TEMPLATES } from "@signage/shared";
+import { FOREX_CURRENCIES, OUTLETS, PUBLISH_STATUSES, SLIDE_TEMPLATES } from "@pulse/shared";
 import { type InferSchemaType, Schema, type Types } from "mongoose";
 import { baseOptions, defineModel } from "./_define";
 
