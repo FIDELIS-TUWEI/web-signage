@@ -28,7 +28,19 @@ import {
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/session-context";
 
-const ENTITY_TYPES = ["user", "auth", "property", "zone", "venue", "audit"] as const;
+const ENTITY_TYPES = [
+  "event",
+  "promotion",
+  "playlist",
+  "forex_board",
+  "media",
+  "user",
+  "auth",
+  "property",
+  "zone",
+  "venue",
+  "audit",
+] as const;
 const LIMIT = 50;
 
 function toIso(date: string, endOfDay = false) {

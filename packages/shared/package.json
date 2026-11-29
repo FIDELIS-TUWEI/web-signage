@@ -10,7 +10,8 @@
     "./realtime": "./src/realtime.ts",
     "./constants": "./src/constants.ts",
     "./schemas": "./src/schemas/index.ts",
-    "./api-client": "./src/api-client.ts"
+    "./api-client": "./src/api-client.ts",
+    "./schedule": "./src/schedule.ts"
   },
   "scripts": {
     "lint": "eslint .",

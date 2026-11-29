@@ -2,7 +2,12 @@
 
 import { type Permission, PRODUCT, ROLE_LABELS } from "@pulse/shared";
 import {
+  BadgePercent,
   Building2,
+  CalendarDays,
+  Coins,
+  Images,
+  ListVideo,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -47,9 +52,14 @@ interface NavItem {
   permission?: Permission;
 }
 
-/** Content modules (events, promos, forex, media, playlists, screens) arrive in later phases. */
+/** Screens, live preview and APK releases arrive in later phases. */
 const NAV: NavItem[] = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard, permission: "dashboard:view" },
+  { href: "/events", label: "Events", icon: CalendarDays, permission: "content:read" },
+  { href: "/promotions", label: "Promotions", icon: BadgePercent, permission: "content:read" },
+  { href: "/forex", label: "Forex", icon: Coins, permission: "content:read" },
+  { href: "/media", label: "Media", icon: Images, permission: "media:read" },
+  { href: "/playlists", label: "Playlists", icon: ListVideo, permission: "content:read" },
   { href: "/users", label: "Users", icon: Users, permission: "user:read" },
   { href: "/audit", label: "Audit log", icon: ScrollText, permission: "audit:read" },
   { href: "/settings", label: "Settings", icon: Settings, permission: "zone:manage" },
@@ -178,7 +188,7 @@ export function CmsShell({ children }: { children: React.ReactNode }) {
         {Brand}
         <NavLinks />
         <div className="mt-auto flex items-center gap-2 px-3 text-xs text-sidebar-muted">
-          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 1 · foundation
+          <Monitor className="h-3.5 w-3.5" aria-hidden /> Phase 2 · content
         </div>
       </aside>
 

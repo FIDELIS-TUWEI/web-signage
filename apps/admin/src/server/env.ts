@@ -18,6 +18,10 @@ const envSchema = z.object({
   /** Shared secret for /api/cron/* (Vercel Cron or a system cron on Lightsail). */
   CRON_SECRET: z.string().min(24).optional(),
   AUDIT_RETENTION_DAYS: z.coerce.number().int().min(30).max(3650).default(365),
+  /** Media storage. Optional so the CMS boots without it; media endpoints return 503 until set. */
+  CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
+  CLOUDINARY_API_KEY: z.string().min(1).optional(),
+  CLOUDINARY_API_SECRET: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   /** Number of reverse proxies in front of the app (Vercel/nginx) for client-IP extraction. */
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),

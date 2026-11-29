@@ -61,6 +61,23 @@ Tests use an in-memory MongoDB (`mongodb-memory-server`); no database setup is n
 - **Kenya Data Protection Act:** only name and work email are stored per user. "Erase personal data" removes them while
   keeping the audit trail, whose entries then show "Erased user".
 
+## Content (Phase 2)
+
+| Module     | What it does                                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Events     | Title, venue (or a custom location), start/end, host and logo, artwork. Shows on the events board and hides itself by schedule                                                                     |
+| Promotions | Offer per outlet with image/video, price label, validity dates and T&Cs                                                                                                                            |
+| Forex      | In-house buy/sell rates vs KES. One-tap **Save & publish** for the daily update; stale warning after `forexStaleHours`                                                                             |
+| Media      | Direct browser → Cloudinary uploads (signed, pinned to the property folder), verified server-side. Player renditions are H.264 MP4 ≤1080p and WebP. Usage tracking; delete is blocked while in use |
+| Playlists  | Drag-and-drop slides (image/video, promotion, events board, forex board, welcome, clock), per-slide duration, transition and schedule window. Assigned to the property or zones with priorities    |
+
+**Draft → Publish:** saving only changes the draft. **Publish** copies it live, stores an immutable revision and bumps the
+property's `contentVersion` (the hook screens will sync on in Phases 3–4). Rollback re-publishes any earlier revision,
+and "Discard" reverts unpublished edits. Concurrent publishes are rejected rather than silently overwritten. Schedules
+are evaluated in the property timezone by `@pulse/shared/schedule`, which is shared with the player.
+
+Set `CLOUDINARY_*` in `.env.local` to enable uploads. Until then the media endpoints return 503 with a clear message.
+
 ## Roles
 
 | Capability                                                | Super Admin |           IT Manager            | Content Editor | Viewer |

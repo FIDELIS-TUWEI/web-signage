@@ -4,14 +4,25 @@
  *
  *   pnpm seed            # reads apps/admin/.env.local
  *
- * Content samples (events, promos, forex, playlists) are added in Phase 2.
+ * Sample content (events, promotions, forex, a playlist) is added only to
+ * properties that have no content yet, so re-running never duplicates it.
  */
 import type { Role, ZoneKind } from "@pulse/shared";
 import type mongoose from "mongoose";
 import { hashPassword } from "@/server/auth/password";
 import { connectDb, disconnectDb } from "@/server/db/connect";
 import * as models from "@/server/db/models";
-import { Property, User, Venue, Zone } from "@/server/db/models";
+import {
+  ForexBoard,
+  Playlist,
+  Promotion,
+  Property,
+  Revision,
+  SignageEvent,
+  User,
+  Venue,
+  Zone,
+} from "@/server/db/models";
 
 const PROPERTIES = [
   {
@@ -82,6 +93,180 @@ async function upsertUser(
     passwordChangedAt: new Date(),
   });
   console.warn(`  + user ${email} (${role})`);
+}
+
+const DAY = 86_400_000;
+/** Today at HH:mm Nairobi time (UTC+3), shifted by `days`. */
+function nairobi(days: number, hh: number, mm = 0): Date {
+  const now = new Date(Date.now() + 3 * 3_600_000);
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + days, hh - 3, mm),
+  );
+}
+
+/** Insert a document already published at version 1, with its revision. */
+async function insertPublished(
+  model: mongoose.Model<never>,
+  entityType: string,
+  propertyId: mongoose.Types.ObjectId,
+  by: mongoose.Types.ObjectId,
+  draft: Record<string, unknown>,
+) {
+  const now = new Date();
+  const doc = await (model as unknown as mongoose.Model<Record<string, unknown>>).create({
+    propertyId,
+    status: "published",
+    version: 1,
+    hasUnpublishedChanges: false,
+    publishedAt: now,
+    publishedBy: by,
+    createdBy: by,
+    updatedBy: by,
+    draft,
+    published: draft,
+  });
+  await Revision.create({
+    propertyId,
+    entityType,
+    entityId: doc._id,
+    version: 1,
+    snapshot: draft,
+    publishedBy: by,
+    publishedAt: now,
+  });
+  return doc._id as mongoose.Types.ObjectId;
+}
+
+async function seedContent(
+  propertyId: mongoose.Types.ObjectId,
+  by: mongoose.Types.ObjectId,
+  name: string,
+) {
+  if (await SignageEvent.exists({ propertyId })) {
+    console.warn(`  · content exists for ${name} — skipped`);
+    return;
+  }
+  const venues = await Venue.find({ propertyId }).lean();
+  const v = (i: number) => venues[i % Math.max(venues.length, 1)]?._id ?? null;
+  const E = SignageEvent as unknown as mongoose.Model<never>;
+  await insertPublished(E, "event", propertyId, by, {
+    title: "Regional Sales Kick-off",
+    description: "Welcome delegates — registration from 8:00",
+    venueId: v(0),
+    startAt: nairobi(0, 9),
+    endAt: nairobi(0, 17),
+    hostName: "Acme East Africa",
+  });
+  await insertPublished(E, "event", propertyId, by, {
+    title: "Board Meeting",
+    description: "",
+    venueId: v(1),
+    startAt: nairobi(1, 10),
+    endAt: nairobi(1, 13),
+    hostName: "Private",
+  });
+  await insertPublished(E, "event", propertyId, by, {
+    title: "Wedding Reception",
+    description: "Congratulations to the happy couple",
+    venueId: v(0),
+    startAt: nairobi(6, 18),
+    endAt: nairobi(6, 23, 30),
+    hostName: null,
+  });
+
+  const P = Promotion as unknown as mongoose.Model<never>;
+  const happyHour = await insertPublished(P, "promotion", propertyId, by, {
+    title: "Happy Hour — 2 for 1 cocktails",
+    details: "Every day 17:00–19:00 at the bar",
+    outlet: "bar",
+    priceText: "2 for 1",
+    validFrom: nairobi(-1, 0),
+    validTo: new Date(nairobi(0, 0).getTime() + 30 * DAY),
+    terms: "Selected cocktails only. Not valid with other offers.",
+  });
+  const spa = await insertPublished(P, "promotion", propertyId, by, {
+    title: "20% off spa treatments",
+    details: "Book at reception or call ext. 200",
+    outlet: "spa",
+    priceText: "20% off",
+    validFrom: null,
+    validTo: new Date(nairobi(0, 0).getTime() + 14 * DAY),
+    terms: null,
+  });
+
+  await insertPublished(
+    ForexBoard as unknown as mongoose.Model<never>,
+    "forex_board",
+    propertyId,
+    by,
+    {
+      rates: [
+        { code: "USD", buy: 127.5, sell: 131.0 },
+        { code: "EUR", buy: 137.0, sell: 142.5 },
+        { code: "GBP", buy: 160.0, sell: 166.5 },
+        { code: "AED", buy: 34.2, sell: 36.1 },
+      ],
+      note: "Indicative rates for in-house guests",
+    },
+  );
+
+  await insertPublished(Playlist as unknown as mongoose.Model<never>, "playlist", propertyId, by, {
+    name: "Lobby loop",
+    slides: [
+      {
+        key: "welcome01",
+        template: "welcome",
+        durationSec: 10,
+        transition: "fade",
+        options: {
+          heading: `Welcome to ${name}`,
+          subheading: "We're glad you're here",
+          backgroundMediaId: null,
+        },
+      },
+      {
+        key: "events001",
+        template: "events_board",
+        durationSec: 15,
+        transition: "fade",
+        options: { title: "Today's events", range: "today", venueId: null },
+      },
+      {
+        key: "promo0001",
+        template: "promo",
+        promotionId: happyHour,
+        durationSec: 10,
+        transition: "slide",
+        options: {},
+        window: { days: [], startTime: "12:00", endTime: "19:00" },
+      },
+      {
+        key: "promo0002",
+        template: "promo",
+        promotionId: spa,
+        durationSec: 10,
+        transition: "slide",
+        options: {},
+      },
+      {
+        key: "forex0001",
+        template: "forex_board",
+        durationSec: 15,
+        transition: "fade",
+        options: { title: "Exchange rates (KES)" },
+      },
+      {
+        key: "clock0001",
+        template: "clock",
+        durationSec: 8,
+        transition: "fade",
+        options: { showWeather: false },
+      },
+    ],
+    assignments: [{ targetType: "property", targetId: propertyId, priority: 1 }],
+  });
+  await Property.updateOne({ _id: propertyId }, { $inc: { contentVersion: 1 } });
+  console.warn(`  + sample content for ${name}`);
 }
 
 async function main() {
@@ -156,6 +341,12 @@ async function main() {
       demoPassword,
     );
     await upsertUser("viewer@demo.local", "Demo Viewer", "viewer", [voco], demoPassword);
+  }
+
+  const sa = await User.findOne({ email: saEmail }).lean();
+  if (sa && process.env.SEED_SAMPLE_CONTENT !== "false") {
+    console.warn("Sample content…");
+    for (const p of PROPERTIES) await seedContent(ids[p.slug]!, sa._id, p.name);
   }
 
   console.warn("Seed complete.");

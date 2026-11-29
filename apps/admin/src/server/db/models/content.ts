@@ -60,7 +60,10 @@ const mediaSchema = new Schema(
     width: { type: Number, default: null },
     height: { type: Number, default: null },
     durationSec: { type: Number, default: null },
-    sha256: { type: String, default: null },
+    /** Provider checksum (Cloudinary ETag, MD5) — lets the player verify cached files. */
+    checksum: { type: String, default: null },
+    /** Provider version; part of every rendition URL, so URLs change when a file is replaced. */
+    providerVersion: { type: Number, default: null },
     uploadedBy: { type: ObjectId, ref: "User", required: true },
     deletedAt: { type: Date, default: null },
   },
@@ -220,6 +223,8 @@ const revisionSchema = new Schema(
     snapshot: { type: Schema.Types.Mixed, required: true },
     publishedBy: { type: ObjectId, ref: "User", required: true },
     publishedAt: { type: Date, required: true },
+    kind: { type: String, enum: ["publish", "rollback"], default: "publish" },
+    rolledBackFrom: { type: Number, default: null },
   },
   { versionKey: false, strict: "throw" },
 );
