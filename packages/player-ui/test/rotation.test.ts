@@ -62,6 +62,7 @@ describe("currentSlideChanged", () => {
       themeKey: "neutral",
       logoMediaId: null,
       maintenancePinHash: null,
+      weatherEnabled: false,
     },
     screen: {
       id: "s",

@@ -55,10 +55,11 @@ export function toPropertyDTO(p: {
   themeKey: string;
   logoMediaId?: Id | null;
   contentVersion?: number | null;
-  settings?: { forexStaleHours?: number | null; weatherLocation?: string | null } | null;
+  settings?: { forexStaleHours?: number | null } | null;
+  weatherLocation?: { lat: number; lon: number; label: string } | null;
 }): PropertyDTO {
   const settings: PropertySettings = { forexStaleHours: p.settings?.forexStaleHours ?? 24 };
-  if (p.settings?.weatherLocation) settings.weatherLocation = p.settings.weatherLocation;
+  const w = p.weatherLocation;
   return {
     id: hex(p._id)!,
     slug: p.slug,
@@ -68,6 +69,7 @@ export function toPropertyDTO(p: {
     logoMediaId: hex(p.logoMediaId),
     contentVersion: p.contentVersion ?? 0,
     settings,
+    weatherLocation: w ? { lat: w.lat, lon: w.lon, label: w.label } : null,
   };
 }
 

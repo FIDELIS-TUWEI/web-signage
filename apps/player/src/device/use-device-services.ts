@@ -14,6 +14,7 @@ import { createMMKV } from "react-native-mmkv";
 import { ackCommand, sendHeartbeat, unpairSelf } from "../api";
 import { clearMediaCache } from "../cache/media-cache";
 import { clearContentState } from "../cache/store";
+import { clearWeather } from "../weather";
 import { clearDevice } from "../storage";
 import type { SyncStatus } from "../use-sync";
 import { createCommandProcessor } from "./commands";
@@ -46,6 +47,7 @@ export function useDeviceServices(opts: {
 
   const wipeAndPair = useCallback(async () => {
     clearContentState();
+    clearWeather();
     clearMediaCache();
     await clearDevice();
     router.replace("/pair");

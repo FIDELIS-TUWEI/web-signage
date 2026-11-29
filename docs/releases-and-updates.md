@@ -27,7 +27,10 @@ can never land on an incompatible APK.
 npm i -g eas-cli
 cd apps/player
 eas login
-eas init                      # creates the EAS project → note the projectId
+eas init                      # creates the EAS project → note the projectId (and your account name)
+# The app config reads these from the environment, locally and on EAS build servers:
+eas env:create --environment production --environment preview --environment development --name EAS_PROJECT_ID --value <projectId> --visibility plaintext
+eas env:create --environment production --environment preview --environment development --name EAS_OWNER --value <account> --visibility plaintext
 eas env:create --environment production --name EXPO_PUBLIC_API_URL --value https://cms.yourdomain --visibility plaintext
 eas env:create --environment preview    --name EXPO_PUBLIC_API_URL --value https://cms-staging.yourdomain --visibility plaintext
 eas credentials -p android    # let EAS generate and store the upload keystore (never commit it)

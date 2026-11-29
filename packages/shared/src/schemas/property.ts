@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DEFAULT_TIMEZONE, ZONE_KINDS, type ZoneKind } from "../constants";
+import type { WeatherLocation } from "../weather";
 import { objectId, safeText, slug } from "./common";
 
 export const THEME_KEYS = ["voco", "argyle", "neutral"] as const;
@@ -7,7 +8,6 @@ export type ThemeKey = (typeof THEME_KEYS)[number];
 
 export const propertySettingsSchema = z.object({
   forexStaleHours: z.number().int().min(1).max(168).default(24),
-  weatherLocation: safeText(80).optional(),
 });
 export type PropertySettings = z.infer<typeof propertySettingsSchema>;
 
@@ -72,6 +72,8 @@ export interface PropertyDTO {
   logoMediaId: string | null;
   contentVersion: number;
   settings: PropertySettings;
+  /** Where the weather widget's forecast is for; null = weather off. */
+  weatherLocation: WeatherLocation | null;
 }
 
 export interface ZoneDTO {

@@ -118,8 +118,12 @@ Set `CLOUDINARY_*` in `.env.local` to enable uploads. Until then the media endpo
   property) and the playable slides in the property timezone. The same code powers the CMS **Live preview**, which
   renders the player's own templates through react-native-web, from drafts or from live content, with a "simulate
   time" control.
-- **Templates:** welcome, events board, promotion, forex board, image/video and clock. They are laid out on a
-  1920×1080 or 1080×1920 canvas and scaled for 1080p and 4K panels.
+- **Templates:** welcome, events board (all events or one meeting room, paging when there are many), promotion,
+  forex board, image/video, and clock with an optional weather forecast. They are laid out on a 1920×1080 or
+  1080×1920 canvas and scaled for 1080p and 4K panels.
+- **Weather:** set per hotel in **Settings → Weather**. The CMS fetches MET Norway's forecast (free, credited on
+  screen), caches one copy per location and serves it to screens via `/api/player/weather`. Screens keep the last
+  forecast for up to 12 h offline. It appears on clock slides and, per screen, next to the clock on boards.
 
 > Keep the repo **outside OneDrive** for native builds. See `apps/player/README.md`.
 
@@ -237,6 +241,8 @@ lint, typecheck, unit tests and E2E on every push and pull request.
 
 | Guide                                                | For                                                                     |
 | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| [Vercel quick-start](docs/vercel-quickstart.md)      | Deploy branch `v2` to Vercel: accounts, env vars, first sign-in         |
+| [Testing guide](docs/testing-guide.md)               | Hands-on checks in the browser, on an Android phone and on the TVs      |
 | [IT staff guide](docs/user-guide/README.md)          | Day-to-day CMS tasks, with screenshots                                  |
 | [Screen setup](docs/screen-setup.md)                 | Installing, pairing, kiosk lock, maintenance menu                       |
 | [Deployment](docs/deployment.md)                     | Vercel or AWS Lightsail (Docker), Atlas, Ably, Cloudinary, Sentry, cron |

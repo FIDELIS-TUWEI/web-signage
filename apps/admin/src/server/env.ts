@@ -40,6 +40,11 @@ const envSchema = z.object({
     .transform((v) => v === "true"),
   /** Bearer token CI uses to upload/register APK releases (>= 32 chars). */
   RELEASE_UPLOAD_TOKEN: z.string().min(32).optional(),
+  /**
+   * Identifies the CMS to MET Norway's weather API (required by their terms):
+   * app name plus a contact URL or e-mail. Defaults to "PulseDigitalSignage/1.0 <APP_URL>".
+   */
+  WEATHER_USER_AGENT: z.string().min(8).max(200).optional(),
   /** Shown on the public /privacy page (Play Store listing link). */
   PRIVACY_CONTROLLER_NAME: z
     .string()

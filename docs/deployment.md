@@ -22,6 +22,11 @@ AWS Lightsail (or any Docker host). Nothing in the code is tied to either platfo
 | **Sentry** (optional) | Two projects: `pulse-cms` (Next.js) and `pulse-player` (React Native). An auth token with `project:releases` and `org:read` for source maps.                                                                                              | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` |
 | **Expo / EAS**        | See [releases-and-updates.md](releases-and-updates.md#1-expo--eas).                                                                                                                                                                       | `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_SENTRY_DSN` (EAS environment variables)   |
 
+Weather needs no account: the CMS uses MET Norway's free API. Set each hotel's location in **Settings → Weather**,
+and optionally `WEATHER_USER_AGENT` (app name plus a contact) so MET can reach you about your traffic.
+
+For a first test deployment, [vercel-quickstart.md](vercel-quickstart.md) is the short version of this guide.
+
 Every variable is documented in [`apps/admin/.env.example`](../apps/admin/.env.example). Generate the secrets with:
 
 ```bash

@@ -197,9 +197,8 @@ These were agreed during the project, or are limits worth knowing about:
 - **Forex is manual only** (agreed). There is no automatic feed.
 - **Media on Cloudinary**, as the brief allowed, and **APKs in an S3-compatible bucket** (not Vercel Blob), so the CMS
   isn't tied to Vercel.
-- **Weather widget not built.** The clock slide shows the time and date only. Adding weather needs a provider and
-  each property's coordinates. MET Norway's API is free for commercial use with attribution. The setting already
-  exists in the data model; its toggle is hidden until then.
+- **Weather comes from MET Norway** (free for commercial use; screens show the required "Weather: MET Norway"
+  credit). The CMS fetches and caches one forecast per hotel; screens never call the weather service themselves.
 - **Brand themes are placeholders.** `packages/ui-tokens` has neutral colours and fonts for voco and Argyle until the
   official brand assets (IHG/voco guidelines, logos, fonts) are supplied.
 - **Screen hardware facts unknown.** The app targets Android TV and plain Android, both ARM ABIs and both

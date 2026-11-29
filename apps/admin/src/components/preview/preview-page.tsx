@@ -1,6 +1,12 @@
 "use client";
 
-import { type Manifest, type ScreenDTO, zonedLocalToUtc, type ZoneDTO } from "@pulse/shared";
+import {
+  type Manifest,
+  type PropertyWeatherDTO,
+  type ScreenDTO,
+  zonedLocalToUtc,
+  type ZoneDTO,
+} from "@pulse/shared";
 import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -59,6 +65,13 @@ export function PreviewPage() {
       }),
     enabled: Boolean(pid && id),
     refetchOnWindowFocus: true,
+  });
+
+  const weather = useQuery({
+    queryKey: ["weather", pid],
+    queryFn: () => api.get<PropertyWeatherDTO>(`/api/properties/${pid}/weather`),
+    enabled: Boolean(pid),
+    staleTime: 10 * 60_000,
   });
 
   // Simulated clock keeps ticking from the chosen moment.
@@ -132,6 +145,7 @@ export function PreviewPage() {
           manifest={manifest.data}
           portrait={portrait}
           nowFn={nowFn}
+          weather={weather.data?.weather ?? null}
         />
       )}
     </>

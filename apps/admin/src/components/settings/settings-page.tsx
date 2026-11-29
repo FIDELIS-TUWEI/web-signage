@@ -1,6 +1,14 @@
 "use client";
 
-import { type VenueDTO, ZONE_KINDS, type ZoneDTO, type ZoneKind } from "@pulse/shared";
+import {
+  type PropertyWeatherDTO,
+  type VenueDTO,
+  weatherIcon,
+  weatherLabel,
+  ZONE_KINDS,
+  type ZoneDTO,
+  type ZoneKind,
+} from "@pulse/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -300,6 +308,109 @@ function MaintenancePinCard({ propertyId }: { propertyId: string }) {
   );
 }
 
+function WeatherCard({ propertyId }: { propertyId: string }) {
+  const qc = useQueryClient();
+  const key = ["weather", propertyId];
+  const current = useQuery({
+    queryKey: key,
+    queryFn: () => api.get<PropertyWeatherDTO>(`/api/properties/${propertyId}/weather`),
+  });
+  const loc = current.data?.location;
+  const [edit, setEdit] = useState<{ label: string; coords: string } | null>(null);
+  const form = edit ?? {
+    label: loc?.label ?? "",
+    coords: loc ? `${loc.lat}, ${loc.lon}` : "",
+  };
+  const save = useMutation({
+    mutationFn: (location: { lat: number; lon: number; label: string } | null) =>
+      api.put<PropertyWeatherDTO>(`/api/properties/${propertyId}/weather`, { location }),
+    onSuccess: (r) => {
+      setEdit(null);
+      qc.setQueryData(key, r);
+      toast.success(
+        r.location
+          ? r.weather
+            ? "Weather on — screens update within a few seconds"
+            : "Location saved, but no forecast came back yet. Check the coordinates"
+          : "Weather turned off",
+      );
+    },
+  });
+  const w = current.data?.weather;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Weather</CardTitle>
+        <CardDescription>
+          Forecast shown on clock slides (turn on &quot;Show weather&quot; on the slide) and, per
+          screen, next to the clock. Data: MET Norway, refreshed every 30 minutes.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {w ? (
+          <p className="text-sm">
+            <span className="mr-1 text-lg">{weatherIcon(w.current.symbol)}</span>
+            <span className="font-medium">{w.current.tempC}°C</span> ·{" "}
+            {weatherLabel(w.current.symbol)} in {w.location}
+            {w.today ? ` · High ${w.today.maxC}° / Low ${w.today.minC}°` : ""}
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            {current.isPending ? "…" : loc ? "No forecast available right now." : "Weather is off."}
+          </p>
+        )}
+        <form
+          className="grid gap-2 sm:grid-cols-[1fr_1.3fr_auto] sm:items-end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const m = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(form.coords);
+            const lat = m ? Number(m[1]) : NaN;
+            const lon = m ? Number(m[2]) : NaN;
+            if (!form.label.trim()) return toast.error("Give the place a name, e.g. Nairobi");
+            if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180))
+              return toast.error("Paste coordinates like -1.3192, 36.9278");
+            save.mutate({ lat, lon, label: form.label.trim() });
+          }}
+        >
+          <div className="space-y-1">
+            <Label htmlFor="wlabel">Shown as</Label>
+            <Input
+              id="wlabel"
+              maxLength={60}
+              placeholder="Nairobi"
+              value={form.label}
+              onChange={(e) => setEdit({ ...form, label: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="wcoords">Latitude, longitude</Label>
+            <Input
+              id="wcoords"
+              inputMode="decimal"
+              placeholder="-1.3192, 36.9278"
+              value={form.coords}
+              onChange={(e) => setEdit({ ...form, coords: e.target.value })}
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button type="submit" disabled={save.isPending}>
+              Save
+            </Button>
+            {loc && (
+              <Button variant="ghost" disabled={save.isPending} onClick={() => save.mutate(null)}>
+                Turn off
+              </Button>
+            )}
+          </div>
+        </form>
+        <p className="text-xs text-muted-foreground">
+          Tip: in Google Maps, right-click the hotel and click the coordinates to copy them.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function SettingsPage() {
   const { property, can } = useSession();
   if (!property) return <EmptyState title="No property selected" />;
@@ -313,6 +424,7 @@ export function SettingsPage() {
         <ZonesCard propertyId={property.id} />
         <VenuesCard propertyId={property.id} />
         {can("screen:manage") && <MaintenancePinCard propertyId={property.id} />}
+        {can("screen:manage") && <WeatherCard propertyId={property.id} />}
       </div>
     </>
   );

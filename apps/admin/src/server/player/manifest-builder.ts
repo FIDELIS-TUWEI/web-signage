@@ -235,6 +235,7 @@ export async function buildManifest(
           ? property.logoMediaId.toHexString()
           : null,
       maintenancePinHash: opts.forDevice ? (property.settings?.maintenancePinHash ?? null) : null,
+      weatherEnabled: Boolean(property.weatherLocation),
     },
     screen: {
       id: screen?._id.toHexString() ?? null,

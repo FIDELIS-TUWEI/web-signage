@@ -315,6 +315,19 @@ function ScreenDialog({ screen, onClose }: { screen: ScreenDTO | null; onClose()
               />
               Kiosk lock
             </label>
+            <label
+              className="flex items-center gap-2"
+              title="Temperature next to the clock on events, forex and other board slides. Needs a weather location in Settings."
+            >
+              <Switch
+                disabled={!editable}
+                checked={v.settings.showWeather}
+                onCheckedChange={(c) =>
+                  setDraft((d) => ({ ...d, settings: { ...v.settings, showWeather: c } }))
+                }
+              />
+              Weather in top bar
+            </label>
           </div>
           <ScreenHealth screen={screen} />
           <ScreenCommands screen={screen} />

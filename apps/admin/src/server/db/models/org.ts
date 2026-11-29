@@ -21,9 +21,20 @@ const propertySchema = new Schema(
     logoMediaId: { type: ObjectId, ref: "Media", default: null },
     /** Monotonic counter; screens' contentVersion values are drawn from it. */
     contentVersion: { type: Number, required: true, default: 0, min: 0 },
+    /** Forecast location for the weather widget (MET Norway); null = weather off. */
+    weatherLocation: {
+      type: new Schema(
+        {
+          lat: { type: Number, required: true, min: -90, max: 90 },
+          lon: { type: Number, required: true, min: -180, max: 180 },
+          label: { type: String, required: true, maxlength: 60 },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
     settings: {
       forexStaleHours: { type: Number, default: 24, min: 1, max: 168 },
-      weatherLocation: { type: String, default: null, maxlength: 80 },
       /** bcrypt hash of the player maintenance-menu PIN. */
       maintenancePinHash: { type: String, default: null, select: false },
     },
@@ -32,6 +43,24 @@ const propertySchema = new Schema(
 );
 export type PropertyDoc = InferSchemaType<typeof propertySchema> & { _id: Types.ObjectId };
 export const Property = defineModel("Property", propertySchema);
+
+// ── Weather cache (raw MET Norway forecast per location; shared by all screens) ──
+const weatherCacheSchema = new Schema(
+  {
+    /** "lat,lon" rounded to 4 decimals. */
+    _id: { type: String },
+    data: { type: Schema.Types.Mixed, required: true },
+    /** MET's Expires header: don't ask again before this. */
+    expiresAt: { type: Date, required: true },
+    lastModified: { type: String, default: null },
+    fetchedAt: { type: Date, required: true },
+    /** Housekeeping: unused locations disappear after two days. */
+    purgeAt: { type: Date, required: true },
+  },
+  { versionKey: false, strict: "throw" },
+);
+weatherCacheSchema.index({ purgeAt: 1 }, { expireAfterSeconds: 0 });
+export const WeatherCache = defineModel("WeatherCache", weatherCacheSchema);
 
 // ── Zone (Lobby, Reception, Restaurant…) ────────────────────────────────────
 const zoneSchema = new Schema(

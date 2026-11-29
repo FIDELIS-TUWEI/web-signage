@@ -37,12 +37,15 @@ export function Stage({
   current,
   next,
   epoch,
+  count,
   onVideoEnd,
 }: {
   manifest: Manifest;
   current: PlayableSlide | null;
   next: PlayableSlide | null;
   epoch: number;
+  /** Playable slides right now. */
+  count: number;
   onVideoEnd: () => void;
 }) {
   useEffect(() => {
@@ -62,6 +65,8 @@ export function Stage({
     );
   }
 
+  const isVideo =
+    current.slide.template === "media" && manifest.media[current.slide.mediaId]?.kind === "video";
   const t = current.slide.transition;
   const entering =
     t === "slide"
@@ -78,7 +83,9 @@ export function Stage({
 
   return (
     <Animated.View
-      key={`${epoch}:${current.slide.key}`}
+      // A lone slide stays mounted (it still re-renders with new content) instead of
+      // cross-fading into itself every rotation; videos remount so they start over.
+      key={count === 1 && !isVideo ? current.slide.key : `${epoch}:${current.slide.key}`}
       style={StyleSheet.absoluteFill}
       entering={entering}
       exiting={exiting}

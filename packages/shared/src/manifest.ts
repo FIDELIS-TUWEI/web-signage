@@ -84,6 +84,8 @@ export interface Manifest {
      * can be unlocked offline. null = no PIN set → menu stays locked.
      */
     maintenancePinHash: string | null;
+    /** A forecast location is set; screens fetch /api/player/weather. */
+    weatherEnabled: boolean;
   };
   screen: {
     id: string | null;

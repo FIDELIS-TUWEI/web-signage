@@ -23,6 +23,7 @@ import { setScreenContext } from "@/monitoring";
 import { Stage } from "@/stage";
 import { clearDevice } from "@/storage";
 import { useSync } from "@/use-sync";
+import { clearWeather, useWeather } from "@/weather";
 
 const LOCKS = {
   landscape: ScreenOrientation.OrientationLock.LANDSCAPE,
@@ -68,6 +69,7 @@ export default function PlayScreen() {
     if (!revoked) return;
     // A revoked screen must not keep showing the property's content.
     clearContentState();
+    clearWeather();
     clearMediaCache();
     void clearDevice().then(() => router.replace("/pair"));
   }, [revoked]);
@@ -90,6 +92,8 @@ export default function PlayScreen() {
   );
   useTVEventHandler(onRemote);
 
+  const weather = useWeather(Boolean(manifest?.property.weatherEnabled));
+
   const ui = useMemo(() => {
     if (!shown) return null;
     const logo = shown.property.logoMediaId ? shown.media[shown.property.logoMediaId] : undefined;
@@ -102,8 +106,10 @@ export default function PlayScreen() {
       stage: { width, height },
       media: nativeMedia,
       volume: shown.screen.settings.volume,
+      weather,
+      barWeather: shown.screen.settings.showWeather,
     };
-  }, [shown, width, height]);
+  }, [shown, width, height, weather]);
 
   const cornerTap = (
     <Pressable
@@ -139,6 +145,7 @@ export default function PlayScreen() {
           current={rotation.current}
           next={rotation.next}
           epoch={rotation.epoch}
+          count={rotation.count}
           onVideoEnd={rotation.advance}
         />
       </PlayerUIProvider>

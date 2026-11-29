@@ -28,6 +28,14 @@ export function buildConfig(
     throw new Error(`Unknown APP_VARIANT "${variant}"`);
   }
   const projectId = env.EAS_PROJECT_ID;
+  // EAS build servers evaluate this file again with only EAS environment variables. Without the
+  // project id the binary would ship with no OTA update URL, and never receive updates.
+  if (env.EAS_BUILD === "true" && variant !== "development" && !projectId) {
+    throw new Error(
+      "EAS_PROJECT_ID is not set on EAS. Run: eas env:create --name EAS_PROJECT_ID --value <id> " +
+        "--environment production --environment preview --visibility plaintext",
+    );
+  }
   const selfUpdate = variant === "sideload";
 
   return {

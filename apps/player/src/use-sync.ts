@@ -10,6 +10,8 @@ import { SYNC_INTERVAL_MS } from "./config";
 import { type RealtimeState, startRealtime } from "./realtime";
 import { backoffMs } from "./sync";
 
+const manifestKey = (m: Manifest) => `${m.contentVersion}:${m.generatedAt}`;
+
 /** First-ever content may wait this long for media; later updates wait less (the old content keeps playing meanwhile). */
 const FIRST_LOAD_MEDIA_BUDGET_MS = 120_000;
 const UPDATE_MEDIA_BUDGET_MS = 45_000;
@@ -52,6 +54,8 @@ export function useSync(opts: { onCommand?: (cmd: DeviceCommandDTO) => void } = 
   }));
 
   const etag = useRef<string | null>(cached.current?.etag ?? null);
+  /** Which saved manifest is on screen, so a 304 can still hand over one that was saved but never shown. */
+  const shown = useRef<string | null>(cached.current ? manifestKey(cached.current.manifest) : null);
   const hasContent = useRef(Boolean(cached.current));
   const running = useRef(false);
   const again = useRef(false);
@@ -77,6 +81,7 @@ export function useSync(opts: { onCommand?: (cmd: DeviceCommandDTO) => void } = 
         const budget = hasContent.current ? UPDATE_MEDIA_BUDGET_MS : FIRST_LOAD_MEDIA_BUDGET_MS;
         const report = await downloadMissing(res.manifest, Date.now() + budget);
         setManifest(localize(res.manifest));
+        shown.current = manifestKey(res.manifest);
         hasContent.current = true;
         cleanup(res.manifest);
         // Still missing files (slow link)? Keep fetching them, then re-localize.
@@ -96,7 +101,10 @@ export function useSync(opts: { onCommand?: (cmd: DeviceCommandDTO) => void } = 
         const current = loadCachedManifest()?.manifest;
         if (current) {
           const report = await downloadMissing(current, Date.now() + UPDATE_MEDIA_BUDGET_MS);
-          if (report.downloaded) setManifest(localize(current));
+          if (report.downloaded || shown.current !== manifestKey(current)) {
+            setManifest(localize(current));
+            shown.current = manifestKey(current);
+          }
         }
       }
     } catch (err) {

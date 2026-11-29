@@ -5,6 +5,7 @@ import {
   type ManifestPromotion,
   type Slide,
 } from "@pulse/shared";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useNow, usePlayerUI, useScale } from "../context";
 import {
@@ -16,6 +17,7 @@ import {
   sameLocalDay,
 } from "../format";
 import { BrandBar, SlideFrame } from "./chrome";
+import { WeatherPanel } from "./weather";
 
 type Of<T extends Slide["template"]> = Extract<Slide, { template: T }>;
 
@@ -163,10 +165,47 @@ export function WelcomeSlide({ manifest, slide }: SlideProps<"welcome">) {
 }
 
 // ── Clock ───────────────────────────────────────────────────────────────────
-export function ClockSlide(_: SlideProps<"clock">) {
-  const { theme, timezone, propertyName } = usePlayerUI();
-  const { s } = useScale();
+export function ClockSlide({ slide }: SlideProps<"clock">) {
+  const { theme, timezone, propertyName, weather } = usePlayerUI();
+  const { s, portrait } = useScale();
   const now = useNow(1000);
+  const forecast = slide.options?.showWeather && weather ? weather : null;
+  if (forecast) {
+    return (
+      <SlideFrame>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: portrait ? "column" : "row",
+            alignItems: "center",
+            justifyContent: "space-evenly",
+            padding: s(80),
+          }}
+        >
+          <View style={{ alignItems: portrait ? "center" : "flex-start" }}>
+            <Text
+              style={{
+                color: theme.colors.text,
+                fontSize: s(220),
+                fontWeight: "200",
+                fontVariant: ["tabular-nums"],
+                letterSpacing: s(-4),
+              }}
+            >
+              {formatTime(now, timezone)}
+            </Text>
+            <Text style={{ color: theme.colors.primary, fontSize: s(56), fontWeight: "600" }}>
+              {formatLongDate(now, timezone)}
+            </Text>
+            <Text style={{ color: theme.colors.textMuted, fontSize: s(32), marginTop: s(28) }}>
+              {propertyName}
+            </Text>
+          </View>
+          <WeatherPanel weather={forecast} />
+        </View>
+      </SlideFrame>
+    );
+  }
   return (
     <SlideFrame>
       <View style={styles.center}>
@@ -193,7 +232,7 @@ export function ClockSlide(_: SlideProps<"clock">) {
 }
 
 // ── Events board ────────────────────────────────────────────────────────────
-export function EventsBoardSlide({ manifest, slide }: SlideProps<"events_board">) {
+export function EventsBoardSlide({ manifest, slide, active }: SlideProps<"events_board">) {
   const { theme, timezone, media: host } = usePlayerUI();
   const { s, portrait } = useScale();
   const now = useNow(30_000);
@@ -203,7 +242,17 @@ export function EventsBoardSlide({ manifest, slide }: SlideProps<"events_board">
     now,
   );
   const maxRows = portrait ? 9 : 6;
-  const shown = events.slice(0, maxRows);
+  // More events than fit: page through them while the slide is on screen.
+  const pages = Math.max(1, Math.ceil(events.length / maxRows));
+  const pageMs = Math.max(6_000, (slide.durationSec * 1000) / pages);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!active || pages <= 1) return;
+    const id = setInterval(() => setTick((t) => t + 1), pageMs);
+    return () => clearInterval(id);
+  }, [active, pages, pageMs]);
+  const page = tick % pages;
+  const shown = events.slice(page * maxRows, (page + 1) * maxRows);
   const title =
     slide.options.title ?? (slide.options.range === "today" ? "Today's events" : "Upcoming events");
   return (
@@ -290,9 +339,16 @@ export function EventsBoardSlide({ manifest, slide }: SlideProps<"events_board">
             </View>
           );
         })}
-        {events.length > shown.length && (
-          <Text style={{ color: theme.colors.textMuted, fontSize: s(30), marginTop: s(8) }}>
-            + {events.length - shown.length} more — please ask at reception
+        {pages > 1 && (
+          <Text
+            style={{
+              color: theme.colors.textMuted,
+              fontSize: s(30),
+              marginTop: s(8),
+              textAlign: "right",
+            }}
+          >
+            Page {page + 1} of {pages}
           </Text>
         )}
       </View>

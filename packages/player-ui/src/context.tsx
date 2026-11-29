@@ -1,3 +1,4 @@
+import type { WeatherDTO } from "@pulse/shared";
 import type { BrandTheme } from "@pulse/ui-tokens";
 import {
   type ComponentType,
@@ -42,6 +43,10 @@ export interface PlayerUIValue {
   stage: Stage;
   media: MediaComponents;
   volume: number;
+  /** Latest forecast for the property, or null (none configured / unavailable). */
+  weather?: WeatherDTO | null;
+  /** Show the compact weather next to the clock in board top bars (screen setting). */
+  barWeather?: boolean;
 }
 
 const Ctx = createContext<PlayerUIValue | null>(null);

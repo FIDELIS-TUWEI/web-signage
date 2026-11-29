@@ -29,6 +29,8 @@ const PROPERTIES = [
     slug: "voco-nairobi-airport",
     name: "voco Nairobi Airport Suites",
     themeKey: "voco" as const,
+    // Approximate (airport area): confirm in CMS → Settings → Weather.
+    weatherLocation: { lat: -1.3192, lon: 36.9278, label: "Nairobi" },
     zones: [
       ["Lobby", "lobby"],
       ["Reception", "reception"],
@@ -45,6 +47,7 @@ const PROPERTIES = [
     slug: "argyle-grand",
     name: "Argyle Grand Hotel",
     themeKey: "argyle" as const,
+    weatherLocation: { lat: -1.32, lon: 36.89, label: "Nairobi" },
     zones: [
       ["Lobby", "lobby"],
       ["Reception", "reception"],
@@ -260,7 +263,7 @@ async function seedContent(
         template: "clock",
         durationSec: 8,
         transition: "fade",
-        options: { showWeather: false },
+        options: { showWeather: true },
       },
     ],
     assignments: [{ targetType: "property", targetId: propertyId, priority: 1 }],
@@ -287,6 +290,7 @@ async function main() {
           name: p.name,
           themeKey: p.themeKey,
           timezone: "Africa/Nairobi",
+          weatherLocation: p.weatherLocation,
         },
       },
       { upsert: true, returnDocument: "after" },

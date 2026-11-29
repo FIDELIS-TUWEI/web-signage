@@ -1,4 +1,4 @@
-import type { LatestReleaseDTO } from "@pulse/shared";
+import type { LatestReleaseDTO, WeatherDTO } from "@pulse/shared";
 import type {
   Manifest,
   PairStartDTO,
@@ -78,7 +78,7 @@ export function isRevoked(err: unknown): boolean {
   return err instanceof ApiClientError && err.status === 401;
 }
 
-// ── Phase 5: heartbeat, command acks, self-unpair ───────────────────────────
+// ── Heartbeat, command acks, self-unpair, weather ───────────────────────────
 
 export const sendHeartbeat = (body: {
   contentVersion: number | null;
@@ -92,6 +92,8 @@ export const ackCommand = (
 ) => client.post<void>(`/api/player/commands/${encodeURIComponent(id)}/ack`, body);
 
 export const unpairSelf = () => client.post<void>("/api/player/unpair");
+
+export const getWeather = () => client.get<{ weather: WeatherDTO | null }>("/api/player/weather");
 
 export const getLatestRelease = (versionCode: number) =>
   client.get<LatestReleaseDTO>("/api/app/latest", { versionCode });

@@ -1,6 +1,6 @@
 "use client";
 
-import { activePlaylist, type Manifest } from "@pulse/shared";
+import { activePlaylist, type Manifest, type WeatherDTO } from "@pulse/shared";
 import { FallbackSlide, PlayerUIProvider, SlideView, useSlideRotation } from "@pulse/player-ui";
 import { getTheme } from "@pulse/ui-tokens";
 import { Pause, Play, SkipForward } from "lucide-react";
@@ -17,10 +17,12 @@ export default function PreviewPlayer({
   manifest,
   portrait,
   nowFn,
+  weather,
 }: {
   manifest: Manifest;
   portrait: boolean;
   nowFn: () => Date;
+  weather: WeatherDTO | null;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 960, height: 540 });
@@ -49,8 +51,10 @@ export default function PreviewPlayer({
       stage: size,
       media: webMedia,
       volume: 0,
+      weather,
+      barWeather: shown.screen.settings.showWeather,
     };
-  }, [shown, size, nowFn]);
+  }, [shown, size, nowFn, weather]);
   const playlist = activePlaylist(shown, nowFn());
 
   return (

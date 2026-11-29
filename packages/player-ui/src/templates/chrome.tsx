@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 import { useNow, usePlayerUI, useScale } from "../context";
 import { formatLongDate, formatTime } from "../format";
+import { WeatherChip } from "./weather";
 
 /** Property logo (or name) + live clock — top bar of board-style slides. */
 export function BrandBar({
@@ -10,7 +11,7 @@ export function BrandBar({
   title?: string | null;
   showClock?: boolean;
 }) {
-  const { theme, logoUri, propertyName, timezone, media } = usePlayerUI();
+  const { theme, logoUri, propertyName, timezone, media, weather, barWeather } = usePlayerUI();
   const { s } = useScale();
   const now = useNow(1000);
   const { Image } = media;
@@ -43,6 +44,7 @@ export function BrandBar({
           </Text>
         ) : null}
       </View>
+      {barWeather && weather ? <WeatherChip weather={weather} /> : null}
       {showClock && (
         <View style={styles.right}>
           <Text

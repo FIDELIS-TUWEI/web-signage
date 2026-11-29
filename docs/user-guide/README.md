@@ -77,7 +77,11 @@ An orange warning means the rates on the screens are older than the limit set fo
 
 ![Events](img/06-events.png)
 
-Events appear on the **events board** automatically and disappear after they end.
+Events appear on the **events board** automatically and disappear after they end. When there are more than fit on
+one screen, the board pages through them.
+
+**Door sign for one meeting room:** in the playlist for the screen outside the room, add an **Events board** slide and
+choose that room. The screen then shows only that room's events.
 
 ---
 
@@ -217,6 +221,17 @@ The menu for each user (**⋯**) has these actions:
 
 The maintenance PIN unlocks the hidden menu on the screens. Change it when staff leave: **Settings → Maintenance PIN
 → Save PIN**.
+
+**Weather:**
+
+1. **Settings → Weather**.
+2. Enter a name (for example "Nairobi") and the hotel's coordinates. In Google Maps, right-click the hotel and click
+   the numbers to copy them.
+3. Press **Save**. The current weather appears on the card.
+4. To show it on screens:
+   - On a **Clock** slide in a playlist, switch on **Show weather**.
+   - For a whole screen, open it in **Screens** and switch on **Weather in top bar**. The temperature then appears
+     next to the clock on events and forex boards.
 
 ---
 

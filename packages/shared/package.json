@@ -12,7 +12,8 @@
     "./schemas": "./src/schemas/index.ts",
     "./api-client": "./src/api-client.ts",
     "./schedule": "./src/schedule.ts",
-    "./manifest": "./src/manifest.ts"
+    "./manifest": "./src/manifest.ts",
+    "./weather": "./src/weather.ts"
   },
   "scripts": {
     "lint": "eslint .",

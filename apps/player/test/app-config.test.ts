@@ -50,6 +50,21 @@ describe("build variants", () => {
     );
   });
 
+  it("refuses an EAS cloud build that would ship without the OTA update URL", () => {
+    const env = (e: Record<string, string>) => e as unknown as NodeJS.ProcessEnv;
+    expect(() => buildConfig({}, env({ APP_VARIANT: "sideload", EAS_BUILD: "true" }))).toThrow(
+      /EAS_PROJECT_ID is not set/,
+    );
+    expect(
+      buildConfig({}, env({ APP_VARIANT: "sideload", EAS_BUILD: "true", EAS_PROJECT_ID: "p1" }))
+        .updates,
+    ).toMatchObject({ url: "https://u.expo.dev/p1" });
+    // Local runs (tests, prebuild checks) and dev clients don't need it.
+    expect(() =>
+      buildConfig({}, env({ APP_VARIANT: "development", EAS_BUILD: "true" })),
+    ).not.toThrow();
+  });
+
   it("adds the Sentry upload plugin only when a Sentry project is configured", () => {
     const names = (env: Record<string, string>) =>
       (

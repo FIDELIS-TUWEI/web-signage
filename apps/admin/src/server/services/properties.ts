@@ -52,7 +52,6 @@ export async function updateProperty(ctx: Ctx, input: UpdatePropertyInput) {
     doc.logoMediaId = input.logoMediaId ? oid(input.logoMediaId) : null;
   if (input.settings) {
     doc.set("settings.forexStaleHours", input.settings.forexStaleHours);
-    doc.set("settings.weatherLocation", input.settings.weatherLocation ?? null);
   }
   await doc.save();
   const after = toPropertyDTO(doc);
