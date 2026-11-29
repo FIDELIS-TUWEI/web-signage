@@ -66,23 +66,17 @@ npm i -g pnpm@10 eas-cli
 pnpm install
 cd apps\player
 eas login                       # create a free account at expo.dev first
-eas init                        # creates the project; note the projectId it prints
 ```
 
-Tell EAS your project and the CMS address (replace the values):
+The EAS project (`@ftuwei/pulse-signage-player`) is already linked in `app.config.ts`. Tell EAS the CMS address:
 
 ```powershell
-$env:EAS_PROJECT_ID = "<projectId from eas init>"
-$env:EAS_OWNER = "<your expo account name>"
-eas env:create --environment production --environment preview --environment development --name EAS_PROJECT_ID --value $env:EAS_PROJECT_ID --visibility plaintext
-eas env:create --environment production --environment preview --environment development --name EAS_OWNER --value $env:EAS_OWNER --visibility plaintext
 eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://<your-project>.vercel.app --visibility plaintext
 eas build -p android --profile preview
 ```
 
 - Answer **Yes** when it offers to generate a keystore.
 - When the build finishes, EAS shows a **link and QR code**.
-- Keep the same `$env:` lines in any new PowerShell window before running `eas` again.
 
 ### B2. Install and pair
 

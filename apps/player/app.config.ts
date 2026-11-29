@@ -18,6 +18,9 @@ const PRODUCT_NAME = "Pulse Signage Player";
 const ANDROID_PACKAGE = "com.pulsedigitalsignage.player";
 /** Bump for every native release; OTA updates only reach builds with the same runtime fingerprint. */
 const VERSION = "1.0.0";
+/** EAS project (expo.dev/accounts/ftuwei/projects/pulse-signage-player). Not secret; env vars override. */
+const EAS_PROJECT_ID = "06f9139b-42a7-458f-be8a-bf2779c0eb6f";
+const EAS_OWNER = "ftuwei";
 
 export function buildConfig(
   config: Partial<ExpoConfig>,
@@ -27,7 +30,8 @@ export function buildConfig(
   if (!["development", "sideload", "production"].includes(variant)) {
     throw new Error(`Unknown APP_VARIANT "${variant}"`);
   }
-  const projectId = env.EAS_PROJECT_ID;
+  // An explicitly empty EAS_PROJECT_ID disables the default (tests, forks).
+  const projectId = env.EAS_PROJECT_ID ?? EAS_PROJECT_ID;
   // EAS build servers evaluate this file again with only EAS environment variables. Without the
   // project id the binary would ship with no OTA update URL, and never receive updates.
   if (env.EAS_BUILD === "true" && variant !== "development" && !projectId) {
@@ -44,7 +48,7 @@ export function buildConfig(
     slug: "pulse-signage-player",
     scheme: "pulsesignage",
     version: VERSION,
-    owner: env.EAS_OWNER,
+    owner: env.EAS_OWNER ?? EAS_OWNER,
     // Orientation is locked at runtime per screen (CMS setting); "default" allows both.
     orientation: "default",
     icon: "./assets/icon.png",
